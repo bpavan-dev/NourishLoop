@@ -257,40 +257,6 @@ footer {
   <p>© 2026 NourishLoop</p>
 </footer>
 
-<script>
-document.getElementById("foodForm").addEventListener(
-  "submit", function(event) {
-    event.preventDefault();
-
-    const hotel = document.getElementById("hotel").value;
-    const food = document.getElementById("food").value;
-    const quantity = document.getElementById("quantity").value;
-    const location = document.getElementById("location").value;
-
-    document.getElementById("message").textContent =
-      "Demo submission received for " + food +
-      " from " + hotel + ".";
-    this.reset();
-  }
-);
-
-function showFood(category) {
-  const cards = document.querySelectorAll("#foodListings .card");
-
-  cards.forEach(card => {
-    card.style.display =
-      category === "All" ||
-      card.dataset.category === category
-      ? "block" : "none";
-  });
-}
-
-function reserveFood(food) {
-  document.getElementById("reservationMessage").textContent =
-    "Demo reservation selected: " + food +
-    ". Actual booking is not connected yet.";
-}
-</script>
 <script src="script.js"></script>
 
 </body>
