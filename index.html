@@ -97,14 +97,17 @@ section h2 {
   margin-bottom: 20px;
 }
 
+/* Food listing grid */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 18px;
   max-width: 950px;
-  margin: auto;
+  margin: 20px auto 0;
+  text-align: left;
 }
 
+/* General form card */
 .card {
   background: white;
   border-radius: 12px;
@@ -123,51 +126,97 @@ section h2 {
   font-size: 14px;
 }
 
-/* NourishLoop Food Listing Design */
+/* NOURISHLOOP PERMANENT FOOD CARD - LAYOUT 1 */
 
 .food-card {
-  border: 1px solid #e4eadf;
-  border-left: 5px solid #258449;
-  border-radius: 14px;
-  padding: 22px;
   background: #ffffff;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 4px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
   text-align: left;
 }
 
-.food-card h3 {
-  color: #258449;
-  font-size: 19px;
-  margin-bottom: 12px;
+.food-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
 }
 
-.food-card p {
-  color: #536158;
-  margin: 7px 0;
-  line-height: 1.6;
+.food-card-heading h3 {
+  font-size: 19px;
+  color: #263b2b;
+  margin: 0;
 }
 
 .food-tag {
   display: inline-block;
-  padding: 5px 10px;
+  background: #e5f5e9;
+  color: #218443;
+  padding: 6px 10px;
   border-radius: 20px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: bold;
-  margin-bottom: 12px;
-  background: #e5f5dc;
-  color: #258449;
+  white-space: nowrap;
 }
 
 .food-tag.affordable {
-  background: #fff0dc;
-  color: #b66a19;
+  background: #fff0df;
+  color: #d97706;
 }
 
-.food-card .btn {
-  margin-top: 12px;
+.food-restaurant {
+  color: #64748b;
+  font-size: 14px;
+  margin: 0 0 16px;
+}
+
+.food-details {
+  border-top: 1px solid #e5e7eb;
+  padding-top: 12px;
+  margin-bottom: 18px;
+}
+
+.food-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+.food-detail-row span {
+  color: #64748b;
+}
+
+.food-detail-row strong {
+  color: #263b2b;
+  text-align: right;
+}
+
+.food-action-btn {
+  display: block;
   width: 100%;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  background: #218443;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
 }
 
+.food-action-btn.orange {
+  background: #e58b27;
+}
+
+/* Form fields */
 input, select, textarea {
   width: 100%;
   padding: 12px;
@@ -200,6 +249,7 @@ footer {
   font-weight: bold;
 }
 
+/* Mobile responsive design */
 @media (max-width: 480px) {
   header {
     flex-direction: column;
@@ -213,15 +263,21 @@ footer {
   .hero h1 {
     font-size: 28px;
   }
+
+  .food-card {
+    padding: 16px;
+  }
+
+  .food-card-heading h3 {
+    font-size: 17px;
+  }
 }
 </style>
-
 </head>
 
 <body>
 
 <!-- HEADER -->
-
 <header>
   <div class="logo">
     <img src="nourishloop-logo.png" alt="NourishLoop Logo">
@@ -236,7 +292,6 @@ footer {
 </header>
 
 <!-- HOME -->
-
 <div class="hero" id="home">
   <h1>Good Food. Less Waste.</h1>
 
@@ -251,7 +306,6 @@ footer {
 </div>
 
 <!-- ABOUT -->
-
 <section id="about">
   <h2>About NourishLoop</h2>
 
@@ -264,7 +318,6 @@ footer {
 </section>
 
 <!-- GIVE FOOD -->
-
 <section id="give">
   <h2>Give Food</h2>
 
@@ -310,12 +363,10 @@ footer {
     </form>
 
     <p id="message"></p>
-
   </div>
 </section>
 
 <!-- FIND FOOD -->
-
 <section id="find">
 
   <h2>Find Food</h2>
@@ -323,108 +374,32 @@ footer {
   <p>Discover available surplus food near you.</p>
 
   <!-- FOOD FILTERS -->
-
   <div style="margin:20px;">
 
-    <button class="btn"
-      onclick="showFood('Free')">
+    <button class="btn" onclick="showFood('Free')">
       Give Free
     </button>
 
-    <button class="btn orange"
-      onclick="showFood('Affordable')">
+    <button class="btn orange" onclick="showFood('Affordable')">
       Affordable
     </button>
 
-    <button class="btn"
-      onclick="showFood('All')">
+    <button class="btn" onclick="showFood('All')">
       Show All
     </button>
 
   </div>
 
   <!-- FOOD LISTINGS -->
+  <!-- JavaScript creates all food cards using the same layout -->
 
-  <div class="cards" id="foodListings">
-
-    <!-- FREE FOOD -->
-
-    <div class="card food-card" data-category="Free">
-
-      <span class="food-tag">GIVE FREE</span>
-
-      <h3>Idli & Sambar</h3>
-
-      <p>
-        <strong>Restaurant:</strong>
-        Green Leaves Restaurant
-      </p>
-
-      <p>
-        <strong>Location:</strong>
-        Chennai (Demo location)
-      </p>
-
-      <p>
-        <strong>Quantity:</strong>
-        20 portions (Sample)
-      </p>
-
-      <p>
-        <strong>Price:</strong> Free
-      </p>
-
-      <button class="btn"
-        onclick="reserveFood('Idli & Sambar')">
-        Reserve Food
-      </button>
-
-    </div>
-
-    <!-- AFFORDABLE FOOD -->
-
-    <div class="card food-card" data-category="Affordable">
-
-      <span class="food-tag affordable">
-        AFFORDABLE
-      </span>
-
-      <h3>Vegetable Rice</h3>
-
-      <p>
-        <strong>Restaurant:</strong>
-        Sample Food Centre
-      </p>
-
-      <p>
-        <strong>Location:</strong>
-        Chennai (Demo location)
-      </p>
-
-      <p>
-        <strong>Quantity:</strong>
-        15 portions (Sample)
-      </p>
-
-      <p>
-        <strong>Price:</strong> ₹10
-      </p>
-
-      <button class="btn orange"
-        onclick="reserveFood('Vegetable Rice')">
-        Reserve Food
-      </button>
-
-    </div>
-
-  </div>
+  <div class="cards" id="foodListings"></div>
 
   <p id="reservationMessage"></p>
 
 </section>
 
 <!-- CONTACT -->
-
 <section id="contact">
 
   <h2>Contact Us</h2>
@@ -438,7 +413,6 @@ footer {
 </section>
 
 <!-- FOOTER -->
-
 <footer>
 
   <h3>🌱 NourishLoop</h3>
@@ -450,7 +424,6 @@ footer {
 </footer>
 
 <!-- JAVASCRIPT -->
-
 <script src="script.js"></script>
 
 </body>
