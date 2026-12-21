@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>NourishLoop | Good Food. Less Waste.</title>
 
 <style>
@@ -32,6 +33,14 @@ header {
   color: #258449;
   font-size: 23px;
   font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo img {
+  width: 60px;
+  height: auto;
 }
 
 nav a {
@@ -68,6 +77,10 @@ nav a {
   color: white;
   cursor: pointer;
   text-decoration: none;
+}
+
+.btn:hover {
+  opacity: 0.9;
 }
 
 .orange {
@@ -109,7 +122,7 @@ section h2 {
   line-height: 1.7;
   font-size: 14px;
 }
-  
+
 /* NourishLoop Food Listing Design */
 
 .food-card {
@@ -154,7 +167,6 @@ section h2 {
   margin-top: 12px;
   width: 100%;
 }
-  
 
 input, select, textarea {
   width: 100%;
@@ -181,16 +193,41 @@ footer {
   color: #258449;
   font-weight: bold;
 }
+
+#reservationMessage {
+  margin-top: 20px;
+  color: #258449;
+  font-weight: bold;
+}
+
+@media (max-width: 480px) {
+  header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  nav a {
+    margin: 0 6px;
+  }
+
+  .hero h1 {
+    font-size: 28px;
+  }
+}
 </style>
-<link rel="stylesheet" href="style.css">
+
 </head>
 
 <body>
 
+<!-- HEADER -->
+
 <header>
-  <div class="logo"><img src="nourishloop-logo.png"
-     alt="NourishLoop Logo"
-     width="60">NourishLoop</div>
+  <div class="logo">
+    <img src="nourishloop-logo.png" alt="NourishLoop Logo">
+    NourishLoop
+  </div>
+
   <nav>
     <a href="#home">Home</a>
     <a href="#give">Give Food</a>
@@ -198,19 +235,26 @@ footer {
   </nav>
 </header>
 
+<!-- HOME -->
+
 <div class="hero" id="home">
   <h1>Good Food. Less Waste.</h1>
+
   <p>
     Connecting surplus food providers with people
     and organisations in need.<br>
     Together, let's make every meal count.
   </p>
+
   <a href="#give" class="btn">Give Food</a>
   <a href="#find" class="btn orange">Find Food</a>
 </div>
 
+<!-- ABOUT -->
+
 <section id="about">
   <h2>About NourishLoop</h2>
+
   <p>
     NourishLoop is a food redistribution platform
     designed to reduce food waste and improve
@@ -219,96 +263,193 @@ footer {
   </p>
 </section>
 
+<!-- GIVE FOOD -->
+
 <section id="give">
   <h2>Give Food</h2>
-  <p>Are you a restaurant, hotel, bakery or food provider?</p>
 
-<div class="cards" id="foodListings">
+  <p>
+    Are you a restaurant, hotel, bakery or food provider?
+  </p>
 
-  <div class="card food-card" data-category="Free">
-    <span class="food-tag">GIVE FREE</span>
-    <h3>Idli & Sambar</h3>
-    <p><strong>Restaurant:</strong> Green Leaves Restaurant</p>
-    <p><strong>Location:</strong> Chennai (Demo location)</p>
-    <p><strong>Quantity:</strong> 20 portions (Sample)</p>
-    <p><strong>Price:</strong> Free</p>
-    <button class="btn" onclick="reserveFood('Idli & Sambar')">
-      Reserve Food
-    </button>
+  <div class="card" style="max-width:500px;margin:20px auto;">
+
+    <h3>Share Surplus Food</h3>
+
+    <form id="foodForm">
+
+      <input id="hotel"
+        placeholder="Restaurant / Hotel Name" required>
+
+      <input id="food"
+        placeholder="Food Name" required>
+
+      <input id="quantity"
+        placeholder="Available Quantity" required>
+
+      <input id="location"
+        placeholder="Pickup Location" required>
+
+      <select id="category">
+        <option value="Free">Give Free</option>
+        <option value="Affordable">Affordable</option>
+      </select>
+
+      <input id="price"
+        type="number"
+        min="0"
+        placeholder="Price (Enter 0 for free)">
+
+      <input id="contact"
+        placeholder="Contact Number" required>
+
+      <button class="btn" type="submit">
+        Submit Food Details
+      </button>
+
+    </form>
+
+    <p id="message"></p>
+
   </div>
-
-  <div class="card food-card" data-category="Affordable">
-    <span class="food-tag affordable">AFFORDABLE</span>
-    <h3>Vegetable Rice</h3>
-    <p><strong>Restaurant:</strong> Sample Food Centre</p>
-    <p><strong>Location:</strong> Chennai (Demo location)</p>
-    <p><strong>Quantity:</strong> 15 portions (Sample)</p>
-    <p><strong>Price:</strong> ₹10</p>
-    <button class="btn orange" onclick="reserveFood('Vegetable Rice')">
-      Reserve Food
-    </button>
-  </div>
-
-</div>
-
-  
 </section>
+
+<!-- FIND FOOD -->
 
 <section id="find">
+
   <h2>Find Food</h2>
+
   <p>Discover available surplus food near you.</p>
 
+  <!-- FOOD FILTERS -->
+
   <div style="margin:20px;">
-    <button class="btn" onclick="showFood('Free')">
+
+    <button class="btn"
+      onclick="showFood('Free')">
       Give Free
     </button>
-    <button class="btn orange" onclick="showFood('Affordable')">
+
+    <button class="btn orange"
+      onclick="showFood('Affordable')">
       Affordable
     </button>
-    <button class="btn" onclick="showFood('All')">
+
+    <button class="btn"
+      onclick="showFood('All')">
       Show All
     </button>
+
   </div>
+
+  <!-- FOOD LISTINGS -->
 
   <div class="cards" id="foodListings">
-    <div class="card" data-category="Free">
-      <h3>🍚 Idli & Sambar</h3>
-      <p>Provider: Green Leaves Restaurant</p>
-      <p>Category: Free</p>
-      <p>Location: Chennai (Demo location)</p>
-      <p>Quantity: 20 portions (Sample)</p>
-      <button class="btn" onclick="reserveFood('Idli & Sambar')">
-        Reserve
+
+    <!-- FREE FOOD -->
+
+    <div class="card food-card" data-category="Free">
+
+      <span class="food-tag">GIVE FREE</span>
+
+      <h3>Idli & Sambar</h3>
+
+      <p>
+        <strong>Restaurant:</strong>
+        Green Leaves Restaurant
+      </p>
+
+      <p>
+        <strong>Location:</strong>
+        Chennai (Demo location)
+      </p>
+
+      <p>
+        <strong>Quantity:</strong>
+        20 portions (Sample)
+      </p>
+
+      <p>
+        <strong>Price:</strong> Free
+      </p>
+
+      <button class="btn"
+        onclick="reserveFood('Idli & Sambar')">
+        Reserve Food
       </button>
+
     </div>
 
-    <div class="card" data-category="Affordable">
-      <h3>🍛 Vegetable Rice</h3>
-      <p>Provider: Sample Food Centre</p>
-      <p>Category: Affordable</p>
-      <p>Location: Chennai (Demo location)</p>
-      <p>Price: ₹10 (Sample)</p>
+    <!-- AFFORDABLE FOOD -->
+
+    <div class="card food-card" data-category="Affordable">
+
+      <span class="food-tag affordable">
+        AFFORDABLE
+      </span>
+
+      <h3>Vegetable Rice</h3>
+
+      <p>
+        <strong>Restaurant:</strong>
+        Sample Food Centre
+      </p>
+
+      <p>
+        <strong>Location:</strong>
+        Chennai (Demo location)
+      </p>
+
+      <p>
+        <strong>Quantity:</strong>
+        15 portions (Sample)
+      </p>
+
+      <p>
+        <strong>Price:</strong> ₹10
+      </p>
+
       <button class="btn orange"
         onclick="reserveFood('Vegetable Rice')">
-        Reserve
+        Reserve Food
       </button>
+
     </div>
+
   </div>
 
-  <p id="reservationMessage" style="margin-top:20px;"></p>
+  <p id="reservationMessage"></p>
+
 </section>
+
+<!-- CONTACT -->
 
 <section id="contact">
+
   <h2>Contact Us</h2>
-  <p>Building a community where good food reaches people.</p>
+
+  <p>
+    Building a community where good food reaches people.
+  </p>
+
   <p>Email: nourishloop@example.com (Demo address)</p>
+
 </section>
 
+<!-- FOOTER -->
+
 <footer>
+
   <h3>🌱 NourishLoop</h3>
+
   GOOD FOOD. LESS WASTE. GREATER IMPACT.
+
   <p>© 2026 NourishLoop</p>
+
 </footer>
+
+<!-- JAVASCRIPT -->
 
 <script src="script.js"></script>
 
