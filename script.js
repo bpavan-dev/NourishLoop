@@ -1,6 +1,6 @@
 
 /* =====================================
-   NOURISHLOOP - COMPLETE JAVASCRIPT
+   NOURISHLOOP - UPDATED JAVASCRIPT
    ===================================== */
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -9,7 +9,8 @@ document.addEventListener("DOMContentLoaded", function () {
   const foodListings = document.getElementById("foodListings");
   const messageBox = document.getElementById("message");
 
-  // Load previously saved food listings
+  // LOAD SAVED FOOD LISTINGS
+
   let savedFoods = [];
 
   try {
@@ -17,57 +18,108 @@ document.addEventListener("DOMContentLoaded", function () {
       localStorage.getItem("nourishloopFoods") || "[]"
     );
 
-    if (!Array.isArray(savedFoods)) savedFoods = [];
+    if (!Array.isArray(savedFoods)) {
+      savedFoods = [];
+    }
+
   } catch (error) {
     savedFoods = [];
   }
 
-  // Display messages
+  // DISPLAY FORM MESSAGES
+
   function showMessage(message, type) {
+
     if (!messageBox) return;
 
     messageBox.textContent = message;
+
     messageBox.style.color =
       type === "error" ? "#d32f2f" : "#258449";
   }
 
-  // Create a food listing safely
+  // CREATE FOOD LISTING CARD
+
   function createFoodCard(item) {
 
     const card = document.createElement("div");
-    card.className = "card";
+
+    card.className = "card food-card";
     card.dataset.category = item.category;
 
-    const heading = document.createElement("h3");
-    heading.textContent = "🍽️ " + item.food;
+    // CATEGORY LABEL
 
-    const details = [
-      "Provider: " + item.hotel,
-      "Category: " + item.category,
-      "Location: " + item.location,
-      "Quantity: " + item.quantity,
-      "Contact: " + item.contact,
+    const tag = document.createElement("span");
+
+    tag.className =
       item.category === "Free"
-        ? "Price: Free"
-        : "Price: ₹" + item.price
-    ];
+        ? "food-tag"
+        : "food-tag affordable";
+
+    tag.textContent =
+      item.category === "Free"
+        ? "GIVE FREE"
+        : "AFFORDABLE";
+
+    card.appendChild(tag);
+
+    // FOOD NAME
+
+    const heading = document.createElement("h3");
+
+    heading.textContent = item.food;
 
     card.appendChild(heading);
 
-    details.forEach(function (detail) {
+    // ADD FOOD DETAILS
+
+    function addDetail(label, value) {
+
       const paragraph = document.createElement("p");
-      paragraph.textContent = detail;
+
+      const strong = document.createElement("strong");
+
+      strong.textContent = label + ": ";
+
+      paragraph.appendChild(strong);
+
+      paragraph.appendChild(
+        document.createTextNode(value)
+      );
+
       card.appendChild(paragraph);
-    });
+    }
+
+    addDetail("Restaurant", item.hotel);
+
+    addDetail("Location", item.location);
+
+    addDetail("Quantity", item.quantity);
+
+    addDetail("Contact", item.contact);
+
+    addDetail(
+      "Price",
+      item.category === "Free"
+        ? "Free"
+        : "₹" + item.price
+    );
+
+    // RESERVE FOOD BUTTON
 
     const button = document.createElement("button");
-    button.className =
-      item.category === "Free" ? "btn" : "btn orange";
 
-    button.textContent = "Reserve";
+    button.className =
+      item.category === "Free"
+        ? "btn"
+        : "btn orange";
+
+    button.textContent = "Reserve Food";
 
     button.addEventListener("click", function () {
+
       window.reserveFood(item.food);
+
     });
 
     card.appendChild(button);
@@ -75,17 +127,21 @@ document.addEventListener("DOMContentLoaded", function () {
     return card;
   }
 
-  // Add listing to Find Food
+  // ADD FOOD TO FIND FOOD SECTION
+
   function addFoodListing(item) {
 
     if (!foodListings) return;
 
     const card = createFoodCard(item);
+
     foodListings.appendChild(card);
   }
 
-  // Restore saved listings
+  // RESTORE PREVIOUSLY SAVED FOOD
+
   savedFoods.forEach(function (item) {
+
     if (
       item &&
       item.hotel &&
@@ -95,70 +151,135 @@ document.addEventListener("DOMContentLoaded", function () {
       item.contact &&
       ["Free", "Affordable"].includes(item.category)
     ) {
+
       addFoodListing(item);
+
     }
+
   });
 
-  // FOOD SUBMISSION
+  // FOOD SUBMISSION FORM
+
   if (foodForm) {
 
     foodForm.addEventListener("submit", function (event) {
 
       event.preventDefault();
 
-      const hotel = document.getElementById("hotel").value.trim();
-      const food = document.getElementById("food").value.trim();
-      const quantity = document.getElementById("quantity").value.trim();
-      const location = document.getElementById("location").value.trim();
-      const category = document.getElementById("category").value;
-      const priceValue = document.getElementById("price").value.trim();
-      const contact = document.getElementById("contact").value.trim();
+      const hotel =
+        document.getElementById("hotel").value.trim();
 
-      // Validate required fields
-      if (!hotel || !food || !quantity || !location || !contact) {
-        showMessage("Please complete all required fields.", "error");
+      const food =
+        document.getElementById("food").value.trim();
+
+      const quantity =
+        document.getElementById("quantity").value.trim();
+
+      const location =
+        document.getElementById("location").value.trim();
+
+      const category =
+        document.getElementById("category").value;
+
+      const priceValue =
+        document.getElementById("price").value.trim();
+
+      const contact =
+        document.getElementById("contact").value.trim();
+
+      // CHECK REQUIRED FIELDS
+
+      if (
+        !hotel ||
+        !food ||
+        !quantity ||
+        !location ||
+        !contact
+      ) {
+
+        showMessage(
+          "Please complete all required fields.",
+          "error"
+        );
+
         return;
       }
 
-      // Validate category
+      // CHECK CATEGORY
+
       if (!["Free", "Affordable"].includes(category)) {
-        showMessage("Please select a valid food category.", "error");
+
+        showMessage(
+          "Please select a valid food category.",
+          "error"
+        );
+
         return;
       }
 
-      // Validate affordable price
+      // CHECK AFFORDABLE PRICE
+
       if (category === "Affordable") {
 
         const price = Number(priceValue);
 
-        if (priceValue === "" || !Number.isFinite(price) || price <= 0) {
-          showMessage("Please enter a valid affordable price.", "error");
+        if (
+          priceValue === "" ||
+          !Number.isFinite(price) ||
+          price <= 0
+        ) {
+
+          showMessage(
+            "Please enter a valid affordable price.",
+            "error"
+          );
+
           return;
         }
       }
 
-      // Validate free food price
-      if (category === "Free" &&
-          priceValue !== "" &&
-          Number(priceValue) !== 0) {
+      // CHECK FREE FOOD PRICE
 
-        showMessage("Free food must have a price of zero.", "error");
+      if (
+        category === "Free" &&
+        priceValue !== "" &&
+        Number(priceValue) !== 0
+      ) {
+
+        showMessage(
+          "Free food must have a price of zero.",
+          "error"
+        );
+
         return;
       }
 
+      // CREATE NEW FOOD OBJECT
+
       const newFood = {
+
         id: Date.now().toString(),
+
         hotel: hotel,
+
         food: food,
+
         quantity: quantity,
+
         location: location,
+
         category: category,
+
         price: category === "Free" ? "0" : priceValue,
+
         contact: contact
+
       };
 
-      // Save in browser storage
+      // SAVE FOOD IN BROWSER STORAGE
+
       try {
+
         savedFoods.push(newFood);
 
         localStorage.setItem(
@@ -167,28 +288,38 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
       } catch (error) {
+
         savedFoods.pop();
+
         showMessage(
           "Unable to save this listing in browser storage.",
           "error"
         );
+
         return;
       }
 
-      // Add new listing immediately
+      // DISPLAY NEW FOOD CARD
+
       addFoodListing(newFood);
+
+      // SUCCESS MESSAGE
 
       showMessage(
         "Food listed successfully! Check Find Food.",
         "success"
       );
 
+      // RESET FORM
+
       foodForm.reset();
 
     });
+
   }
 
   // FOOD CATEGORY FILTERING
+
   window.showFood = function (category) {
 
     const cards = document.querySelectorAll(
@@ -204,9 +335,11 @@ document.addEventListener("DOMContentLoaded", function () {
           : "none";
 
     });
+
   };
 
   // FOOD RESERVATION
+
   window.reserveFood = function (foodName) {
 
     const message = document.getElementById(
@@ -214,11 +347,13 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
     if (message) {
+
       message.textContent =
         "You selected " + foodName +
         ". This is a demo reservation; actual booking is not connected yet.";
+
     }
+
   };
 
 });
-
