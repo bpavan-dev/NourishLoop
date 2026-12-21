@@ -223,28 +223,35 @@ footer {
   <h2>Give Food</h2>
   <p>Are you a restaurant, hotel, bakery or food provider?</p>
 
-  <div class="card" style="max-width:500px;margin:20px auto;">
-    <h3>Share Surplus Food</h3>
-    <form id="foodForm">
-      <input id="hotel" placeholder="Restaurant / Hotel Name" required>
-      <input id="food" placeholder="Food Name" required>
-      <input id="quantity" placeholder="Available Quantity" required>
-      <input id="location" placeholder="Pickup Location" required>
+<div class="cards" id="foodListings">
 
-      <select id="category">
-        <option value="Free">Give Free</option>
-        <option value="Affordable">Affordable</option>
-      </select>
-
-      <input id="price" type="number" min="0"
-        placeholder="Price (Enter 0 for free)">
-
-      <input id="contact" placeholder="Contact Number" required>
-
-      <button class="btn" type="submit">Submit Food Details</button>
-    </form>
-    <p id="message"></p>
+  <div class="card food-card" data-category="Free">
+    <span class="food-tag">GIVE FREE</span>
+    <h3>Idli & Sambar</h3>
+    <p><strong>Restaurant:</strong> Green Leaves Restaurant</p>
+    <p><strong>Location:</strong> Chennai (Demo location)</p>
+    <p><strong>Quantity:</strong> 20 portions (Sample)</p>
+    <p><strong>Price:</strong> Free</p>
+    <button class="btn" onclick="reserveFood('Idli & Sambar')">
+      Reserve Food
+    </button>
   </div>
+
+  <div class="card food-card" data-category="Affordable">
+    <span class="food-tag affordable">AFFORDABLE</span>
+    <h3>Vegetable Rice</h3>
+    <p><strong>Restaurant:</strong> Sample Food Centre</p>
+    <p><strong>Location:</strong> Chennai (Demo location)</p>
+    <p><strong>Quantity:</strong> 15 portions (Sample)</p>
+    <p><strong>Price:</strong> ₹10</p>
+    <button class="btn orange" onclick="reserveFood('Vegetable Rice')">
+      Reserve Food
+    </button>
+  </div>
+
+</div>
+
+  
 </section>
 
 <section id="find">
