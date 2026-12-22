@@ -1,1 +1,278 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Give Food | NourishLoop</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f7f8f2;
+    color: #26352b;
+    padding-bottom: 85px;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 6%;
+    background: white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+}
+
+.logo {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.brand h2 {
+    color: #245c38;
+    font-size: 21px;
+}
+
+.brand p {
+    color: #718071;
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+.page-heading {
+    width: 90%;
+    margin: 28px auto 20px;
+}
+
+.page-heading h1 {
+    color: #245c38;
+    font-size: 28px;
+    margin-bottom: 9px;
+}
+
+.page-heading p {
+    color: #68756c;
+    line-height: 1.6;
+}
+
+.form-container {
+    width: 90%;
+    max-width: 650px;
+    margin: 0 auto 35px;
+    padding: 24px;
+    background: white;
+    border-radius: 16px;
+    border: 1px solid #e6eadf;
+}
+
+.form-container h2 {
+    color: #245c38;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 17px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 7px;
+    font-size: 14px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d8dfd5;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+}
+
+.form-group textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 14px;
+    background: #286b40;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.note {
+    margin-top: 15px;
+    font-size: 12px;
+    color: #718071;
+    line-height: 1.5;
+}
+
+.message {
+    margin-top: 15px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: white;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 11px 3px;
+    box-shadow: 0 -3px 15px rgba(0,0,0,0.09);
+    z-index: 1000;
+}
+
+.bottom-nav a {
+    text-decoration: none;
+    color: #788278;
+    font-size: 11px;
+    text-align: center;
+    flex: 1;
+    font-weight: 600;
+}
+
+.bottom-nav a span {
+    display: block;
+    font-size: 21px;
+    margin-bottom: 4px;
+}
+
+.bottom-nav a.active {
+    color: #286b40;
+}
+
+@media(max-width: 500px) {
+    .form-container {
+        padding: 19px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <img src="nourishloop-logo.png" alt="NourishLoop Logo" class="logo">
+    <div class="brand">
+        <h2>NourishLoop</h2>
+        <p>GOOD FOOD. LESS WASTE. GREATER IMPACT.</p>
+    </div>
+</header>
+
+<section class="page-heading">
+    <h1>Give Food</h1>
+    <p>
+        Have surplus food available? Share the details below
+        so that people and organisations can find it.
+    </p>
+</section>
+
+<section class="form-container">
+    <h2>Food Provider Details</h2>
+
+    <form id="foodForm">
+
+        <div class="form-group">
+            <label for="hotelName">Hotel / Provider Name</label>
+            <input type="text" id="hotelName" placeholder="Enter provider name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="foodName">Food Name</label>
+            <input type="text" id="foodName" placeholder="Example: Idli and Sambar" required>
+        </div>
+
+        <div class="form-group">
+            <label for="quantity">Food Quantity</label>
+            <input type="text" id="quantity" placeholder="Example: 20 portions" required>
+        </div>
+
+        <div class="form-group">
+            <label for="category">Food Availability</label>
+            <select id="category" required>
+                <option value="">Select an option</option>
+                <option value="free">Free</option>
+                <option value="affordable">Affordable</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="price">Price (₹)</label>
+            <input type="number" id="price" min="0" placeholder="Enter 0 for free food">
+        </div>
+
+        <div class="form-group">
+            <label for="location">Food Collection / Delivery Location</label>
+            <input type="text" id="location" placeholder="Enter location" required>
+        </div>
+
+        <div class="form-group">
+            <label for="contact">Contact Number</label>
+            <input type="tel" id="contact" placeholder="Enter 10-digit number"
+                   pattern="[0-9]{10}" maxlength="10" required>
+        </div>
+
+        <button type="submit" class="submit-btn">
+            Submit Food Details
+        </button>
+
+        <p class="note">
+            Please provide accurate food availability, quantity
+            and contact information. This prototype stores
+            listings in this browser only.
+        </p>
+
+        <div id="message" class="message" aria-live="polite"></div>
+
+    </form>
+</section>
+
+<nav class="bottom-nav">
+    <a href="index.html">
+        <span>⌂</span>
+        Home
+    </a>
+
+    <a href="give-food.html" class="active">
+        <span>＋</span>
+        Give Food
+    </a>
+
+    <a href="get-food.html">
+        <span>♧</span>
+        Get Food
+    </a>
+
+    <a href="complaint.html">
+        <span>⚑</span>
+        Complaint
+    </a>
+</nav>
+
+<script src="script.js"></script>
+
+</body>
+</html>
+
