@@ -8,6 +8,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const messageBox = document.getElementById("message");
     const reservationMessage = document.getElementById("reservationMessage");
 
+    const hotelInput = document.getElementById("hotelName");
+    const foodInput = document.getElementById("foodName");
+
     const sampleFoods = [
         {
             id: "sample-1",
@@ -44,6 +47,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function createFoodCard(item) {
+
         const card = document.createElement("div");
         card.className = "food-card";
         card.dataset.category = item.category;
@@ -60,6 +64,7 @@ document.addEventListener("DOMContentLoaded", function () {
         tag.className = isFree
             ? "food-tag"
             : "food-tag affordable";
+
         tag.textContent = isFree ? "GIVE FREE" : "AFFORDABLE";
 
         heading.append(foodName, tag);
@@ -72,6 +77,7 @@ document.addEventListener("DOMContentLoaded", function () {
         details.className = "food-details";
 
         function addDetail(label, value) {
+
             const row = document.createElement("div");
             row.className = "food-detail-row";
 
@@ -87,15 +93,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
         addDetail("Location", item.location);
         addDetail("Quantity", item.quantity);
+
         addDetail(
             "Price",
             isFree ? "Free" : "₹" + item.price
         );
 
         const button = document.createElement("button");
+
         button.className = isFree
             ? "food-action-btn"
             : "food-action-btn orange";
+
         button.textContent = "Reserve Food";
 
         button.addEventListener("click", function () {
@@ -108,6 +117,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function renderFoods() {
+
+        if (!foodListings) return;
+
         foodListings.replaceChildren();
 
         const savedFoods = getSavedFoods();
@@ -119,43 +131,78 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     window.showFood = function (category) {
+
+        if (!foodListings) return;
+
         const cards = foodListings.querySelectorAll(".food-card");
 
         cards.forEach(function (card) {
+
             card.style.display =
                 category === "All" ||
                 card.dataset.category === category
                     ? ""
                     : "none";
+
         });
     };
 
     window.reserveFood = function (foodId) {
+
+        if (!reservationMessage) return;
+
         reservationMessage.textContent =
             "Demo only: Food selected. A real reservation system will be added later.";
     };
 
     if (form) {
+
         form.addEventListener("submit", function (event) {
+
             event.preventDefault();
 
-            const hotel = document.getElementById("hotel").value.trim();
-            const food = document.getElementById("food").value.trim();
+            const hotel = hotelInput.value.trim();
+            const food = foodInput.value.trim();
+
             const quantity = document.getElementById("quantity").value.trim();
+
             const location = document.getElementById("location").value.trim();
-            const category = document.getElementById("category").value;
+
+            const categoryValue = document.getElementById("category").value;
+
+            const category =
+                categoryValue === "free"
+                    ? "Free"
+                    : "Affordable";
+
             const price = document.getElementById("price").value.trim();
+
             const contact = document.getElementById("contact").value.trim();
 
-            if (!hotel || !food || !quantity || !location || !contact) {
+            if (
+                !hotel ||
+                !food ||
+                !quantity ||
+                !location ||
+                !contact ||
+                !categoryValue
+            ) {
                 messageBox.textContent =
                     "Please fill in all required details.";
                 return;
             }
 
-            if (category === "Free" && price && Number(price) > 0) {
+            if (!/^[0-9]{10}$/.test(contact)) {
+                messageBox.textContent =
+                    "Please enter a valid 10-digit contact number.";
+                return;
+            }
+
+            if (category === "Free" && price && Number(price) !== 0) {
+
                 messageBox.textContent =
                     "Free food must have a price of 0.";
+
                 return;
             }
 
@@ -163,32 +210,42 @@ document.addEventListener("DOMContentLoaded", function () {
                 category === "Affordable" &&
                 (!price || !Number.isFinite(Number(price)) || Number(price) <= 0)
             ) {
+
                 messageBox.textContent =
                     "Please enter a valid affordable price.";
+
                 return;
             }
 
             const newFood = {
+
                 id: "food-" + Date.now(),
+
                 hotel: hotel,
                 food: food,
                 quantity: quantity,
                 location: location,
                 category: category,
+
                 price: category === "Free" ? "0" : price,
+
                 contact: contact
+
             };
 
             const savedFoods = getSavedFoods();
+
             savedFoods.push(newFood);
+
             saveFoods(savedFoods);
 
-            renderFoods();
             form.reset();
 
             messageBox.textContent =
                 "Food listing added successfully!";
+
         });
+
     }
 
     renderFoods();
