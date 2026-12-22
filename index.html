@@ -7,591 +7,381 @@
 
 <title>NourishLoop | Good Food. Less Waste.</title>
 
+<link rel="stylesheet" href="style.css">
+
 <style>
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
 body {
-  background: #f8faf5;
-  color: #26352b;
-  padding-bottom: 90px;
+    font-family: Arial, sans-serif;
+    background: #f7f8f2;
+    color: #26352b;
+    padding-bottom: 85px;
 }
 
 header {
-  background: white;
-  padding: 18px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  box-shadow: 0 2px 8px #ddd;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 6%;
+    background: white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
 }
 
 .logo {
-  color: #258449;
-  font-size: 23px;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
 }
 
-.logo img {
-  width: 60px;
-  height: auto;
+.brand h2 {
+    color: #245c38;
+    font-size: 21px;
+}
+
+.brand p {
+    color: #718071;
+    font-size: 11px;
+    margin-top: 3px;
 }
 
 .hero {
-  background: linear-gradient(120deg,#e5f5dc,#fff2df);
-  text-align: center;
-  padding: 65px 20px;
+    margin: 22px auto;
+    width: 90%;
+    padding: 42px 25px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #e2efd8, #fff0dc);
+}
+
+.hero-content {
+    max-width: 650px;
 }
 
 .hero h1 {
-  font-size: 34px;
-  color: #258449;
-  margin-bottom: 15px;
+    color: #205b35;
+    font-size: 34px;
+    line-height: 1.2;
+    margin-bottom: 15px;
 }
 
 .hero p {
-  line-height: 1.7;
-  margin-bottom: 22px;
+    line-height: 1.7;
+    color: #526454;
+    margin-bottom: 22px;
+}
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
 .btn {
-  display: inline-block;
-  padding: 12px 20px;
-  margin: 5px;
-  border: none;
-  border-radius: 7px;
-  background: #258449;
-  color: white;
-  cursor: pointer;
-  text-decoration: none;
+    display: inline-block;
+    text-decoration: none;
+    padding: 13px 21px;
+    border-radius: 9px;
+    font-weight: bold;
+    font-size: 14px;
 }
 
-.btn:hover {
-  opacity: 0.9;
+.primary {
+    background: #286b40;
+    color: white;
 }
 
-.orange {
-  background: #ed923b;
+.secondary {
+    background: white;
+    color: #286b40;
+    border: 1px solid #286b40;
 }
 
-section {
-  padding: 40px 18px;
-  text-align: center;
-  scroll-margin-top: 15px;
+.section {
+    width: 90%;
+    margin: 35px auto;
 }
 
-section h2 {
-  color: #258449;
-  margin-bottom: 20px;
+.section h2 {
+    color: #245c38;
+    margin-bottom: 10px;
+    font-size: 23px;
 }
 
-/* Food listing grid */
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 18px;
-  max-width: 950px;
-  margin: 20px auto 0;
-  text-align: left;
+.section-intro {
+    color: #68756c;
+    line-height: 1.6;
+    margin-bottom: 20px;
 }
 
-/* General form card */
-
-.card {
-  background: white;
-  border-radius: 12px;
-  padding: 22px;
-  box-shadow: 0 2px 10px #ddd;
-  text-align: left;
+.tracking {
+    background: white;
+    padding: 23px;
+    border-radius: 15px;
+    border: 1px solid #e6eadf;
 }
 
-.card h3 {
-  margin-bottom: 12px;
-  color: #258449;
+.tracking p {
+    color: #68756c;
+    line-height: 1.6;
+    margin: 10px 0;
 }
 
-.card p {
-  line-height: 1.7;
-  font-size: 14px;
+.coming {
+    display: inline-block;
+    background: #fff0dc;
+    color: #9b6127;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
 }
 
-/* NOURISHLOOP PERMANENT FOOD CARD - LAYOUT 1 */
-
-.food-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 14px;
-  padding: 20px;
-  margin-bottom: 4px;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
-  text-align: left;
+.steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
 }
 
-.food-card-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
+.step {
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+    border: 1px solid #e6eadf;
 }
 
-.food-card-heading h3 {
-  font-size: 19px;
-  color: #263b2b;
-  margin: 0;
+.step-number {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e4f0df;
+    color: #286b40;
+    border-radius: 50%;
+    font-weight: bold;
+    margin-bottom: 13px;
 }
 
-.food-tag {
-  display: inline-block;
-  background: #e5f5e9;
-  color: #218443;
-  padding: 6px 10px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: bold;
-  white-space: nowrap;
+.step h3 {
+    color: #245c38;
+    margin-bottom: 8px;
+    font-size: 17px;
 }
 
-.food-tag.affordable {
-  background: #fff0df;
-  color: #d97706;
+.step p {
+    color: #68756c;
+    font-size: 14px;
+    line-height: 1.6;
 }
 
-.food-restaurant {
-  color: #64748b;
-  font-size: 14px;
-  margin: 0 0 16px;
+.join-box {
+    background: #245c38;
+    color: white;
+    padding: 25px;
+    border-radius: 16px;
+    line-height: 1.8;
 }
 
-.food-details {
-  border-top: 1px solid #e5e7eb;
-  padding-top: 12px;
-  margin-bottom: 18px;
-}
-
-.food-detail-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  margin: 12px 0;
-  font-size: 14px;
-}
-
-.food-detail-row span {
-  color: #64748b;
-}
-
-.food-detail-row strong {
-  color: #263b2b;
-  text-align: right;
-}
-
-.food-action-btn {
-  display: block;
-  width: 100%;
-  margin: 0;
-  border: none;
-  border-radius: 8px;
-  padding: 12px;
-  background: #218443;
-  color: white;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.food-action-btn.orange {
-  background: #e58b27;
-}
-
-/* Form fields */
-
-input, select, textarea {
-  width: 100%;
-  padding: 12px;
-  margin: 8px 0;
-  border: 1px solid #ccc;
-  border-radius: 6px;
+.join-box h2 {
+    color: white;
 }
 
 footer {
-  background: #204b32;
-  color: white;
-  text-align: center;
-  padding: 25px;
-  line-height: 1.8;
+    text-align: center;
+    padding: 22px;
+    color: #718071;
+    font-size: 13px;
 }
-
-.hidden {
-  display: none;
-}
-
-#message {
-  margin-top: 12px;
-  color: #258449;
-  font-weight: bold;
-}
-
-#reservationMessage {
-  margin-top: 20px;
-  color: #258449;
-  font-weight: bold;
-}
-
-/* PROFESSIONAL BOTTOM NAVIGATION */
 
 .bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  min-height: 72px;
-  background: white;
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  box-shadow: 0 -3px 12px rgba(0,0,0,0.12);
-  border-top: 1px solid #e5e7eb;
-  z-index: 1000;
-  padding: 8px 4px;
-  padding-bottom: max(8px, env(safe-area-inset-bottom));
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: white;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 11px 3px;
+    box-shadow: 0 -3px 15px rgba(0,0,0,0.09);
+    z-index: 1000;
 }
 
 .bottom-nav a {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  text-decoration: none;
-  color: #64748b;
-  font-size: 11px;
-  font-weight: 600;
-  text-align: center;
-  padding: 5px 1px;
-  transition: 0.2s;
+    text-decoration: none;
+    color: #788278;
+    font-size: 11px;
+    text-align: center;
+    flex: 1;
+    font-weight: 600;
 }
 
-.bottom-nav .nav-icon {
-  width: 25px;
-  height: 25px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.bottom-nav a span {
+    display: block;
+    font-size: 21px;
+    margin-bottom: 4px;
 }
 
-.bottom-nav .nav-icon svg {
-  width: 23px;
-  height: 23px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.bottom-nav a:hover,
 .bottom-nav a.active {
-  color: #258449;
+    color: #286b40;
 }
 
-.bottom-nav a.active .nav-icon {
-  transform: scale(1.1);
-}
+@media (max-width: 650px) {
+    .hero h1 {
+        font-size: 28px;
+    }
 
-/* Desktop navigation sizing */
+    .steps {
+        grid-template-columns: 1fr;
+    }
 
-@media (min-width: 768px) {
-  .bottom-nav {
-    min-height: 82px;
-    padding-left: 15%;
-    padding-right: 15%;
-  }
-
-  .bottom-nav a {
-    font-size: 13px;
-  }
-
-  .bottom-nav .nav-icon {
-    width: 28px;
-    height: 28px;
-  }
-
-  .bottom-nav .nav-icon svg {
-    width: 25px;
-    height: 25px;
-  }
-}
-
-/* Mobile responsive design */
-
-@media (max-width: 480px) {
-  header {
-    padding: 15px;
-  }
-
-  .hero h1 {
-    font-size: 28px;
-  }
-
-  .food-card {
-    padding: 16px;
-  }
-
-  .food-card-heading h3 {
-    font-size: 17px;
-  }
-
-  .bottom-nav a {
-    font-size: 10px;
-    gap: 4px;
-  }
-
-  .bottom-nav .nav-icon svg {
-    width: 22px;
-    height: 22px;
-  }
+    .section h2 {
+        font-size: 21px;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<!-- HEADER -->
-
 <header>
-  <div class="logo">
-    <img src="nourishloop-logo.png" alt="NourishLoop Logo">
-    NourishLoop
-  </div>
+    <img src="nourishloop-logo.png"
+         alt="NourishLoop Logo"
+         class="logo">
+
+    <div class="brand">
+        <h2>NourishLoop</h2>
+        <p>GOOD FOOD. LESS WASTE. GREATER IMPACT.</p>
+    </div>
 </header>
 
-<!-- HOME -->
+<main>
 
-<div class="hero" id="home">
-  <h1>Good Food. Less Waste.</h1>
+    <!-- HOME HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Share Good Food.<br>Spread Happiness.</h1>
 
-  <p>
-    Connecting surplus food providers with people
-    and organisations in need.<br>
-    Together, let's make every meal count.
-  </p>
+            <p>
+                NourishLoop connects people and organisations
+                with surplus food providers. Together, we can
+                reduce food waste and make food more accessible.
+            </p>
 
-  <a href="#give" class="btn">Give Food</a>
-  <a href="#find" class="btn orange">Find Food</a>
-</div>
+            <div class="hero-buttons">
+                <a href="give-food.html" class="btn primary">
+                    Give Food
+                </a>
 
-<!-- ABOUT -->
+                <a href="get-food.html" class="btn secondary">
+                    Get Food
+                </a>
+            </div>
+        </div>
+    </section>
 
-<section id="about">
-  <h2>About NourishLoop</h2>
+    <!-- DONATION TRACKING -->
+    <section class="section">
+        <h2>Track Food Donations</h2>
 
-  <p>
-    NourishLoop is a food redistribution platform
-    designed to reduce food waste and improve
-    access to surplus food through a connected
-    community of food providers and receivers.
-  </p>
-</section>
+        <div class="tracking">
+            <span class="coming">COMING SOON</span>
 
-<!-- GIVE FOOD -->
+            <p>
+                Track food donations, reservations and
+                redistribution activities in one place.
+            </p>
+        </div>
+    </section>
 
-<section id="give">
-  <h2>Give Food</h2>
+    <!-- HOW IT WORKS -->
+    <section class="section">
+        <h2>How NourishLoop Works</h2>
 
-  <p>
-    Are you a restaurant, hotel, bakery or food provider?
-  </p>
+        <p class="section-intro">
+            A simple process that connects surplus food
+            with people who need it.
+        </p>
 
-  <div class="card" style="max-width:500px;margin:20px auto;">
+        <div class="steps">
 
-    <h3>Share Surplus Food</h3>
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Share Food</h3>
+                <p>
+                    Hotels, restaurants and other food providers
+                    list their available surplus food.
+                </p>
+            </div>
 
-    <form id="foodForm">
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Find Food</h3>
+                <p>
+                    Individuals and organisations can view
+                    available food listings.
+                </p>
+            </div>
 
-      <input id="hotel"
-        placeholder="Restaurant / Hotel Name" required>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Redistribute</h3>
+                <p>
+                    Food providers and receivers coordinate
+                    to make surplus food useful.
+                </p>
+            </div>
 
-      <input id="food"
-        placeholder="Food Name" required>
+        </div>
+    </section>
 
-      <input id="quantity"
-        placeholder="Available Quantity" required>
+    <!-- WHO CAN JOIN -->
+    <section class="section">
+        <div class="join-box">
+            <h2>Who Can Join NourishLoop?</h2>
 
-      <input id="location"
-        placeholder="Pickup Location" required>
+            <p>
+                Hotels, restaurants, bakeries, catering services,
+                event organisers, NGOs, volunteers and individuals
+                can become part of our food redistribution network.
+            </p>
+        </div>
+    </section>
 
-      <select id="category">
-        <option value="Free">Give Free</option>
-        <option value="Affordable">Affordable</option>
-      </select>
-
-      <input id="price"
-        type="number"
-        min="0"
-        placeholder="Price (Enter 0 for free)">
-
-      <input id="contact"
-        placeholder="Contact Number" required>
-
-      <button class="btn" type="submit">
-        Submit Food Details
-      </button>
-
-    </form>
-
-    <p id="message"></p>
-  </div>
-</section>
-
-<!-- FIND FOOD -->
-
-<section id="find">
-
-  <h2>Find Food</h2>
-
-  <p>Discover available surplus food near you.</p>
-
-  <div style="margin:20px;">
-
-    <button class="btn" onclick="showFood('Free')">
-      Give Free
-    </button>
-
-    <button class="btn orange" onclick="showFood('Affordable')">
-      Affordable
-    </button>
-
-    <button class="btn" onclick="showFood('All')">
-      Show All
-    </button>
-
-  </div>
-
-  <div class="cards" id="foodListings"></div>
-
-  <p id="reservationMessage"></p>
-
-</section>
-
-<!-- CONTACT -->
-
-<section id="contact">
-
-  <h2>Contact Us</h2>
-
-  <p>
-    Building a community where good food reaches people.
-  </p>
-
-  <p>Email: nourishloop@example.com (Demo address)</p>
-
-</section>
-
-<!-- FOOTER -->
+</main>
 
 <footer>
-
-  <h3>🌱 NourishLoop</h3>
-
-  GOOD FOOD. LESS WASTE. GREATER IMPACT.
-
-  <p>© 2026 NourishLoop</p>
-
+    <p>© 2026 NourishLoop. Good Food. Less Waste.</p>
 </footer>
 
-<!-- FIXED PROFESSIONAL BOTTOM NAVIGATION -->
-
+<!-- BOTTOM NAVIGATION -->
 <nav class="bottom-nav">
 
-  <!-- HOME -->
+    <a href="index.html" class="active">
+        <span>⌂</span>
+        Home
+    </a>
 
-  <a href="#home" class="active">
-    <span class="nav-icon">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="m3 10 9-7 9 7"/>
-        <path d="M5 9v12h14V9"/>
-        <path d="M9 21v-7h6v7"/>
-      </svg>
-    </span>
-    <span>Home</span>
-  </a>
+    <a href="give-food.html">
+        <span>＋</span>
+        Give Food
+    </a>
 
-  <!-- GIVE FOOD -->
+    <a href="get-food.html">
+        <span>♧</span>
+        Get Food
+    </a>
 
-  <a href="#give">
-    <span class="nav-icon">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M3 11h18"/>
-        <path d="M5 11a7 7 0 0 0 14 0"/>
-        <path d="M4 15h16"/>
-        <path d="M7 5c0 1 1 1 1 2"/>
-        <path d="M12 3c0 1 1 1 1 2"/>
-        <path d="M17 5c0 1 1 1 1 2"/>
-      </svg>
-    </span>
-    <span>Give Food</span>
-  </a>
-
-  <!-- FIND FOOD -->
-
-  <a href="#find">
-    <span class="nav-icon">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="10.5" cy="10.5" r="7"/>
-        <path d="m16 16 5 5"/>
-      </svg>
-    </span>
-    <span>Find Food</span>
-  </a>
-
-  <!-- COMPLAINTS -->
-
-  <a href="complaint.html">
-    <span class="nav-icon">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 3 22 20H2L12 3Z"/>
-        <path d="M12 9v5"/>
-        <path d="M12 17h.01"/>
-      </svg>
-    </span>
-    <span>Complaints</span>
-  </a>
+    <a href="complaint.html">
+        <span>⚑</span>
+        Complaint
+    </a>
 
 </nav>
-
-<!-- JAVASCRIPT -->
-
-<script src="script.js"></script>
-
-<!-- ACTIVE NAVIGATION -->
-
-<script>
-const navLinks = document.querySelectorAll(".bottom-nav a");
-
-navLinks.forEach(link => {
-  link.addEventListener("click", function() {
-
-    navLinks.forEach(item => {
-      item.classList.remove("active");
-    });
-
-    this.classList.add("active");
-
-  });
-});
-</script>
 
 </body>
 </html>
