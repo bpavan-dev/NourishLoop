@@ -5,133 +5,168 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>NourishLoop | Complaint Box</title>
+<title>Complaint | NourishLoop</title>
 
 <style>
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
 }
 
 body {
-  background: #f8faf5;
-  color: #26352b;
+    background: #f7f8f2;
+    color: #26352b;
+    padding-bottom: 85px;
 }
 
 header {
-  background: white;
-  padding: 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 2px 8px #ddd;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 6%;
+    background: white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
 }
 
 .logo {
-  color: #258449;
-  font-size: 22px;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
 }
 
-.logo img {
-  width: 50px;
+.brand h2 {
+    color: #245c38;
+    font-size: 21px;
 }
 
-nav a {
-  text-decoration: none;
-  color: #333;
-  font-size: 14px;
+.brand p {
+    color: #718071;
+    font-size: 11px;
+    margin-top: 3px;
 }
 
 .container {
-  max-width: 600px;
-  margin: 40px auto;
-  padding: 25px;
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 3px 12px #ddd;
+    width: 90%;
+    max-width: 650px;
+    margin: 30px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 16px;
+    border: 1px solid #e6eadf;
 }
 
 h1 {
-  color: #258449;
-  text-align: center;
-  margin-bottom: 12px;
+    color: #245c38;
+    margin-bottom: 12px;
+    font-size: 27px;
 }
 
 .description {
-  text-align: center;
-  line-height: 1.6;
-  margin-bottom: 25px;
-  color: #64748b;
+    line-height: 1.6;
+    margin-bottom: 22px;
+    color: #68756c;
 }
 
 label {
-  display: block;
-  margin-top: 15px;
-  font-weight: bold;
-  font-size: 14px;
+    display: block;
+    margin-top: 17px;
+    margin-bottom: 7px;
+    font-weight: 600;
+    font-size: 14px;
 }
 
 input, select, textarea {
-  width: 100%;
-  padding: 12px;
-  margin-top: 8px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  font-size: 14px;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d8dfd5;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
 }
 
 textarea {
-  resize: vertical;
+    resize: vertical;
+    min-height: 110px;
 }
 
-button {
-  width: 100%;
-  padding: 13px;
-  margin-top: 22px;
-  background: #258449;
-  color: white;
-  border: none;
-  border-radius: 7px;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
+.submit-btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 22px;
+    background: #286b40;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
 }
 
-button:hover {
-  opacity: 0.9;
+.submit-btn:hover {
+    opacity: 0.9;
 }
 
 #complaintMessage {
-  text-align: center;
-  margin-top: 18px;
-  color: #258449;
-  font-weight: bold;
+    text-align: center;
+    margin-top: 18px;
+    color: #286b40;
+    font-weight: bold;
+    line-height: 1.5;
 }
 
 footer {
-  background: #204b32;
-  color: white;
-  text-align: center;
-  padding: 22px;
-  line-height: 1.8;
+    background: #245c38;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    line-height: 1.8;
+    font-size: 13px;
 }
 
-@media(max-width:480px) {
-  header {
-    flex-direction: column;
-    gap: 12px;
-  }
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: white;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 11px 3px;
+    box-shadow: 0 -3px 15px rgba(0,0,0,0.09);
+    z-index: 1000;
+}
 
-  .container {
-    margin: 25px 14px;
-    padding: 20px;
-  }
+.bottom-nav a {
+    text-decoration: none;
+    color: #788278;
+    font-size: 11px;
+    text-align: center;
+    flex: 1;
+    font-weight: 600;
+}
+
+.bottom-nav a span {
+    display: block;
+    font-size: 21px;
+    margin-bottom: 4px;
+}
+
+.bottom-nav a.active {
+    color: #286b40;
+}
+
+@media(max-width: 500px) {
+    .container {
+        padding: 20px;
+        margin: 22px auto;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
 }
 </style>
 </head>
@@ -139,120 +174,160 @@ footer {
 <body>
 
 <header>
-  <div class="logo">
-    <img src="nourishloop-logo.png" alt="NourishLoop Logo">
-    NourishLoop
-  </div>
+    <img src="nourishloop-logo.png"
+         alt="NourishLoop Logo"
+         class="logo">
 
-  <nav>
-    <a href="index.html">← Back to Home</a>
-  </nav>
+    <div class="brand">
+        <h2>NourishLoop</h2>
+        <p>GOOD FOOD. LESS WASTE. GREATER IMPACT.</p>
+    </div>
 </header>
 
-<div class="container">
+<main class="container">
 
-  <h1>Complaint Box</h1>
+    <h1>Complaint Box</h1>
 
-  <p class="description">
-    Your feedback helps us maintain food quality,
-    safety and trust in the NourishLoop community.
-  </p>
+    <p class="description">
+        Your feedback helps us maintain food quality,
+        safety and trust in the NourishLoop community.
+    </p>
 
-  <form id="complaintForm">
+    <form id="complaintForm">
 
-    <label for="userName">Your Name</label>
-    <input
-      type="text"
-      id="userName"
-      placeholder="Enter your name"
-      required
-    >
+        <label for="userName">Your Name</label>
+        <input
+            type="text"
+            id="userName"
+            placeholder="Enter your name"
+            required
+        >
 
-    <label for="hotelName">Hotel / Restaurant Name</label>
-    <input
-      type="text"
-      id="hotelName"
-      placeholder="Enter hotel name"
-      required
-    >
+        <label for="hotelName">Hotel / Restaurant Name</label>
+        <input
+            type="text"
+            id="hotelName"
+            placeholder="Enter hotel name"
+            required
+        >
 
-    <label for="complaintType">Complaint Category</label>
-    <select id="complaintType" required>
-      <option value="">Select complaint category</option>
-      <option>Food Quality Issue</option>
-      <option>Food Safety Concern</option>
-      <option>Incorrect Food Details</option>
-      <option>Quantity Mismatch</option>
-      <option>Unprofessional Behaviour</option>
-      <option>Other</option>
-    </select>
+        <label for="complaintType">Complaint Category</label>
+        <select id="complaintType" required>
+            <option value="">Select complaint category</option>
+            <option>Food Quality Issue</option>
+            <option>Food Safety Concern</option>
+            <option>Incorrect Food Details</option>
+            <option>Quantity Mismatch</option>
+            <option>Unprofessional Behaviour</option>
+            <option>Other</option>
+        </select>
 
-    <label for="complaintDetails">Complaint Description</label>
-    <textarea
-      id="complaintDetails"
-      rows="5"
-      placeholder="Explain your complaint..."
-      required
-    ></textarea>
+        <label for="complaintDetails">Complaint Description</label>
+        <textarea
+            id="complaintDetails"
+            rows="5"
+            placeholder="Explain your complaint..."
+            required
+        ></textarea>
 
-    <label for="contactNumber">Contact Number</label>
-    <input
-      type="tel"
-      id="contactNumber"
-      pattern="[0-9]{10}"
-      maxlength="10"
-      placeholder="Enter 10-digit mobile number"
-      required
-    >
+        <label for="contactNumber">Contact Number</label>
+        <input
+            type="tel"
+            id="contactNumber"
+            pattern="[0-9]{10}"
+            maxlength="10"
+            placeholder="Enter 10-digit mobile number"
+            required
+        >
 
-    <button type="submit">
-      Submit Complaint
-    </button>
+        <button type="submit" class="submit-btn">
+            Submit Complaint
+        </button>
 
-  </form>
+    </form>
 
-  <p id="complaintMessage"></p>
+    <p id="complaintMessage" aria-live="polite"></p>
 
-</div>
+</main>
 
 <footer>
-  <h3>🌱 NourishLoop</h3>
-  GOOD FOOD. LESS WASTE. GREATER IMPACT.
-  <p>© 2026 NourishLoop</p>
+    <h3>NourishLoop</h3>
+    GOOD FOOD. LESS WASTE. GREATER IMPACT.
+    <p>© 2026 NourishLoop</p>
 </footer>
+
+<nav class="bottom-nav">
+
+    <a href="index.html">
+        <span>⌂</span>
+        Home
+    </a>
+
+    <a href="give-food.html">
+        <span>＋</span>
+        Give Food
+    </a>
+
+    <a href="get-food.html">
+        <span>♧</span>
+        Get Food
+    </a>
+
+    <a href="complaint.html" class="active">
+        <span>⚑</span>
+        Complaint
+    </a>
+
+</nav>
 
 <script>
 document.getElementById("complaintForm")
 .addEventListener("submit", function(event) {
 
-  event.preventDefault();
+    event.preventDefault();
 
-  const complaint = {
-    name: document.getElementById("userName").value.trim(),
-    hotel: document.getElementById("hotelName").value.trim(),
-    category: document.getElementById("complaintType").value,
-    details: document.getElementById("complaintDetails").value.trim(),
-    contact: document.getElementById("contactNumber").value.trim()
-  };
+    const complaint = {
+        name: document.getElementById("userName").value.trim(),
+        hotel: document.getElementById("hotelName").value.trim(),
+        category: document.getElementById("complaintType").value,
+        details: document.getElementById("complaintDetails").value.trim(),
+        contact: document.getElementById("contactNumber").value.trim()
+    };
 
-  const complaints = JSON.parse(
-    localStorage.getItem("nourishloopComplaints") || "[]"
-  );
+    if (!/^[0-9]{10}$/.test(complaint.contact)) {
+        document.getElementById("complaintMessage").textContent =
+            "Please enter a valid 10-digit contact number.";
+        return;
+    }
 
-  complaints.push({
-    ...complaint,
-    date: new Date().toISOString()
-  });
+    let complaints = [];
 
-  localStorage.setItem(
-    "nourishloopComplaints",
-    JSON.stringify(complaints)
-  );
+    try {
+        complaints = JSON.parse(
+            localStorage.getItem("nourishloopComplaints") || "[]"
+        );
 
-  document.getElementById("complaintMessage").textContent =
-    "Your complaint has been recorded successfully!";
+        if (!Array.isArray(complaints)) {
+            complaints = [];
+        }
+    } catch (error) {
+        complaints = [];
+    }
 
-  document.getElementById("complaintForm").reset();
+    complaints.push({
+        ...complaint,
+        date: new Date().toISOString()
+    });
+
+    localStorage.setItem(
+        "nourishloopComplaints",
+        JSON.stringify(complaints)
+    );
+
+    document.getElementById("complaintMessage").textContent =
+        "Your complaint has been recorded successfully!";
+
+    document.getElementById("complaintForm").reset();
 
 });
 </script>
