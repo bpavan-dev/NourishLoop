@@ -17,13 +17,14 @@
 body {
   background: #f8faf5;
   color: #26352b;
+  padding-bottom: 90px;
 }
 
 header {
   background: white;
   padding: 18px;
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   box-shadow: 0 2px 8px #ddd;
 }
@@ -40,13 +41,6 @@ header {
 .logo img {
   width: 60px;
   height: auto;
-}
-
-nav a {
-  text-decoration: none;
-  color: #333;
-  margin-left: 12px;
-  font-size: 14px;
 }
 
 .hero {
@@ -89,6 +83,7 @@ nav a {
 section {
   padding: 40px 18px;
   text-align: center;
+  scroll-margin-top: 15px;
 }
 
 section h2 {
@@ -248,15 +243,76 @@ footer {
   font-weight: bold;
 }
 
+/* BOTTOM NAVIGATION BAR */
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  min-height: 72px;
+  background: white;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  box-shadow: 0 -3px 12px rgba(0,0,0,0.12);
+  border-top: 1px solid #e5e7eb;
+  z-index: 1000;
+  padding: 8px 4px;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+.bottom-nav a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-decoration: none;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  padding: 5px 2px;
+  transition: 0.2s;
+}
+
+.bottom-nav a .nav-icon {
+  font-size: 23px;
+  line-height: 1;
+}
+
+.bottom-nav a:hover,
+.bottom-nav a.active {
+  color: #258449;
+}
+
+.bottom-nav a.active .nav-icon {
+  transform: scale(1.1);
+}
+
+/* Desktop navigation sizing */
+@media (min-width: 768px) {
+  .bottom-nav {
+    min-height: 82px;
+    padding-left: 15%;
+    padding-right: 15%;
+  }
+
+  .bottom-nav a {
+    font-size: 14px;
+  }
+
+  .bottom-nav a .nav-icon {
+    font-size: 25px;
+  }
+}
+
 /* Mobile responsive design */
 @media (max-width: 480px) {
   header {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  nav a {
-    margin: 0 6px;
+    padding: 15px;
   }
 
   .hero h1 {
@@ -270,6 +326,10 @@ footer {
   .food-card-heading h3 {
     font-size: 17px;
   }
+
+  .bottom-nav a {
+    font-size: 11px;
+  }
 }
 </style>
 </head>
@@ -282,13 +342,6 @@ footer {
     <img src="nourishloop-logo.png" alt="NourishLoop Logo">
     NourishLoop
   </div>
-
-  <nav>
-    <a href="#home">Home</a>
-    <a href="#give">Give Food</a>
-    <a href="#find">Find Food</a>
-    <a href="complaint.html">Complaint Box</a>
-  </nav>
 </header>
 
 <!-- HOME -->
@@ -373,7 +426,6 @@ footer {
 
   <p>Discover available surplus food near you.</p>
 
-  <!-- FOOD FILTERS -->
   <div style="margin:20px;">
 
     <button class="btn" onclick="showFood('Free')">
@@ -389,9 +441,6 @@ footer {
     </button>
 
   </div>
-
-  <!-- FOOD LISTINGS -->
-  <!-- JavaScript creates all food cards using the same layout -->
 
   <div class="cards" id="foodListings"></div>
 
@@ -423,8 +472,51 @@ footer {
 
 </footer>
 
+<!-- FIXED BOTTOM TASK BAR -->
+
+<nav class="bottom-nav">
+
+  <a href="#home" class="active">
+    <span class="nav-icon">🏠</span>
+    <span>Home</span>
+  </a>
+
+  <a href="#give">
+    <span class="nav-icon">🍱</span>
+    <span>Give Food</span>
+  </a>
+
+  <a href="#find">
+    <span class="nav-icon">🔍</span>
+    <span>Find Food</span>
+  </a>
+
+  <a href="complaint.html">
+    <span class="nav-icon">📢</span>
+    <span>Complaints</span>
+  </a>
+
+</nav>
+
 <!-- JAVASCRIPT -->
 <script src="script.js"></script>
+
+<!-- ACTIVE NAVIGATION -->
+<script>
+const navLinks = document.querySelectorAll(".bottom-nav a");
+
+navLinks.forEach(link => {
+  link.addEventListener("click", function() {
+
+    navLinks.forEach(item => {
+      item.classList.remove("active");
+    });
+
+    this.classList.add("active");
+
+  });
+});
+</script>
 
 </body>
 </html>
