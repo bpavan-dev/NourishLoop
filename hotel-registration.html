@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NourishLoop | Hotel Registration</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #f8faf5;
+  color: #26352b;
+  padding-bottom: 30px;
+}
+
+header {
+  background: white;
+  padding: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 8px #ddd;
+}
+
+.logo {
+  color: #258449;
+  font-size: 22px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo img {
+  width: 50px;
+}
+
+nav a {
+  color: #258449;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.container {
+  max-width: 650px;
+  margin: 35px auto;
+  padding: 25px;
+}
+
+.card {
+  background: white;
+  padding: 28px;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px #ddd;
+}
+
+h1 {
+  text-align: center;
+  color: #258449;
+  margin-bottom: 12px;
+}
+
+.description {
+  text-align: center;
+  color: #64748b;
+  line-height: 1.6;
+  margin-bottom: 25px;
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  margin-top: 15px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  width: 100%;
+  background: #258449;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 14px;
+  margin-top: 22px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+#registrationMessage {
+  text-align: center;
+  margin-top: 18px;
+  font-weight: bold;
+  line-height: 1.5;
+}
+
+footer {
+  background: #204b32;
+  color: white;
+  text-align: center;
+  padding: 22px;
+  line-height: 1.8;
+}
+
+@media(max-width:480px) {
+  header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .container {
+    margin: 15px auto;
+    padding: 15px;
+  }
+
+  .card {
+    padding: 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+  <div class="logo">
+    <img src="nourishloop-logo.png" alt="NourishLoop Logo">
+    NourishLoop
+  </div>
+
+  <nav>
+    <a href="index.html">← Back to Home</a>
+  </nav>
+
+</header>
+
+<div class="container">
+
+  <div class="card">
+
+    <h1>Hotel Registration</h1>
+
+    <p class="description">
+      Join NourishLoop and help reduce food waste
+      by sharing your surplus food with the community.
+    </p>
+
+    <form id="hotelForm">
+
+      <label for="hotelName">
+        Hotel / Restaurant Name
+      </label>
+
+      <input
+        type="text"
+        id="hotelName"
+        placeholder="Enter business name"
+        required
+      >
+
+      <label for="ownerName">
+        Owner Name
+      </label>
+
+      <input
+        type="text"
+        id="ownerName"
+        placeholder="Enter owner's name"
+        required
+      >
+
+      <label for="businessType">
+        Business Type
+      </label>
+
+      <select id="businessType" required>
+
+        <option value="">Select business type</option>
+        <option>Restaurant</option>
+        <option>Hotel</option>
+        <option>Bakery</option>
+        <option>Catering Service</option>
+        <option>Food Shop</option>
+        <option>Other</option>
+
+      </select>
+
+      <label for="address">
+        Business Address
+      </label>
+
+      <textarea
+        id="address"
+        rows="3"
+        placeholder="Enter complete business address"
+        required
+      ></textarea>
+
+      <label for="phone">
+        Contact Number
+      </label>
+
+      <input
+        type="tel"
+        id="phone"
+        pattern="[0-9]{10}"
+        maxlength="10"
+        placeholder="Enter 10-digit mobile number"
+        required
+      >
+
+      <label for="email">
+        Email Address
+      </label>
+
+      <input
+        type="email"
+        id="email"
+        placeholder="Enter business email"
+        required
+      >
+
+      <label for="workingHours">
+        Business Working Hours
+      </label>
+
+      <input
+        type="text"
+        id="workingHours"
+        placeholder="Example: 9 AM - 10 PM"
+        required
+      >
+
+      <button type="submit">
+        Register Hotel
+      </button>
+
+    </form>
+
+    <p id="registrationMessage"></p>
+
+  </div>
+
+</div>
+
+<footer>
+
+  <h3>🌱 NourishLoop</h3>
+
+  GOOD FOOD. LESS WASTE. GREATER IMPACT.
+
+  <p>© 2026 NourishLoop</p>
+
+</footer>
+
+<script>
+
+document.getElementById("hotelForm")
+.addEventListener("submit", function(event) {
+
+  event.preventDefault();
+
+  const hotel = {
+    hotelName: document.getElementById("hotelName").value.trim(),
+    ownerName: document.getElementById("ownerName").value.trim(),
+    businessType: document.getElementById("businessType").value,
+    address: document.getElementById("address").value.trim(),
+    phone: document.getElementById("phone").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    workingHours: document.getElementById("workingHours").value.trim()
+  };
+
+  const hotels = JSON.parse(
+    localStorage.getItem("nourishloopHotels") || "[]"
+  );
+
+  hotels.push({
+    ...hotel,
+    registrationDate: new Date().toISOString()
+  });
+
+  localStorage.setItem(
+    "nourishloopHotels",
+    JSON.stringify(hotels)
+  );
+
+  document.getElementById("registrationMessage").textContent =
+    "Registration submitted successfully! Welcome to NourishLoop.";
+
+  document.getElementById("hotelForm").reset();
+
+});
+
+</script>
+
+</body>
+</html>
