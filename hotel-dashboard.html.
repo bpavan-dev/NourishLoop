@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NourishLoop | Hotel Dashboard</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #f8faf5;
+  color: #26352b;
+  padding-bottom: 30px;
+}
+
+header {
+  background: white;
+  padding: 18px;
+  text-align: center;
+  box-shadow: 0 2px 8px #ddd;
+}
+
+header h2 {
+  color: #258449;
+}
+
+.container {
+  max-width: 950px;
+  margin: auto;
+  padding: 25px 16px;
+}
+
+.welcome {
+  background: linear-gradient(120deg,#e5f5dc,#fff2df);
+  padding: 28px 20px;
+  border-radius: 14px;
+  margin-bottom: 22px;
+}
+
+.welcome h1 {
+  color: #258449;
+  margin-bottom: 10px;
+}
+
+.welcome p {
+  line-height: 1.6;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 14px;
+  margin-bottom: 25px;
+}
+
+.stat-card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 9px #ddd;
+}
+
+.stat-card h3 {
+  color: #258449;
+  font-size: 25px;
+  margin-top: 10px;
+}
+
+.stat-card p {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.panel {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 9px #ddd;
+}
+
+.panel h2 {
+  color: #258449;
+  margin-bottom: 15px;
+  font-size: 19px;
+}
+
+.record {
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  padding: 14px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+.record h3 {
+  color: #258449;
+  margin-bottom: 10px;
+}
+
+.record p {
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.empty {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 12px 0;
+}
+
+.btn {
+  display: inline-block;
+  background: #258449;
+  color: white;
+  padding: 11px 16px;
+  text-decoration: none;
+  border: none;
+  border-radius: 7px;
+  margin: 5px 5px 5px 0;
+  cursor: pointer;
+}
+
+.orange {
+  background: #ed923b;
+}
+
+footer {
+  background: #204b32;
+  color: white;
+  padding: 22px;
+  text-align: center;
+  line-height: 1.8;
+}
+
+@media(max-width:480px) {
+  .stats {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .stat-card {
+    padding: 15px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>🌱 NourishLoop</h2>
+  <p>Hotel Provider Dashboard</p>
+</header>
+
+<main class="container">
+
+  <div class="welcome">
+    <h1>Welcome, Food Provider!</h1>
+    <p>
+      Manage your surplus food contributions
+      and monitor your NourishLoop activities.
+    </p>
+  </div>
+
+  <div class="stats">
+
+    <div class="stat-card">
+      <p>Food Listings</p>
+      <h3 id="foodCount">0</h3>
+    </div>
+
+    <div class="stat-card">
+      <p>Hotel Registrations</p>
+      <h3 id="hotelCount">0</h3>
+    </div>
+
+    <div class="stat-card">
+      <p>Complaints Received</p>
+      <h3 id="complaintCount">0</h3>
+    </div>
+
+    <div class="stat-card">
+      <p>Account Type</p>
+      <h3 style="font-size:17px;">Provider</h3>
+    </div>
+
+  </div>
+
+  <div class="panel">
+    <h2>🏨 Hotel Profile</h2>
+    <div id="hotelDetails" class="empty">
+      No hotel registration details found.
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>🍱 My Food Listings</h2>
+    <div id="foodDetails" class="empty">
+      No food listings found.
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>📢 Complaint Records</h2>
+    <div id="complaintDetails" class="empty">
+      No complaint records found.
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>📦 Food Requests</h2>
+    <p class="empty">
+      Food request management will be connected
+      when the receiver request feature is developed.
+    </p>
+  </div>
+
+  <a href="index.html" class="btn">Back to Home</a>
+
+  <button class="btn orange" onclick="loadDashboard()">
+    Refresh Dashboard
+  </button>
+
+</main>
+
+<footer>
+  <h3>🌱 NourishLoop</h3>
+  GOOD FOOD. LESS WASTE. GREATER IMPACT.
+  <p>© 2026 NourishLoop</p>
+</footer>
+
+<script>
+
+function getRecords(key) {
+  try {
+    const data = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function displayRecords(containerId, records, emptyMessage) {
+
+  const container = document.getElementById(containerId);
+  container.replaceChildren();
+
+  if (records.length === 0) {
+    container.textContent = emptyMessage;
+    container.className = "empty";
+    return;
+  }
+
+  container.className = "";
+
+  records.forEach((record, index) => {
+
+    const card = document.createElement("div");
+    card.className = "record";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Record " + (index + 1);
+    card.appendChild(heading);
+
+    if (record && typeof record === "object") {
+
+      Object.entries(record).forEach(([key, value]) => {
+
+        if (value === null || value === undefined ||
+            typeof value === "object") return;
+
+        const line = document.createElement("p");
+        const strong = document.createElement("strong");
+
+        strong.textContent =
+          key.replace(/([A-Z])/g, " $1") + ": ";
+
+        line.appendChild(strong);
+        line.appendChild(
+          document.createTextNode(String(value))
+        );
+
+        card.appendChild(line);
+
+      });
+
+    }
+
+    container.appendChild(card);
+
+  });
+
+}
+
+function loadDashboard() {
+
+  const hotels = getRecords("nourishLoopHotels");
+  const foods = getRecords("nourishLoopFoods");
+  const complaints = getRecords("nourishLoopComplaints");
+
+  document.getElementById("hotelCount").textContent =
+    hotels.length;
+
+  document.getElementById("foodCount").textContent =
+    foods.length;
+
+  document.getElementById("complaintCount").textContent =
+    complaints.length;
+
+  displayRecords(
+    "hotelDetails",
+    hotels,
+    "No hotel registration details found."
+  );
+
+  displayRecords(
+    "foodDetails",
+    foods,
+    "No food listings found."
+  );
+
+  displayRecords(
+    "complaintDetails",
+    complaints,
+    "No complaint records found."
+  );
+
+}
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>
