@@ -39,27 +39,23 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     ];
 
-    // GET SAVED FOOD LISTINGS
+    // GET SAVED FOODS
 
     function getSavedFoods() {
         try {
             const data = JSON.parse(
                 localStorage.getItem(STORAGE_KEY) || "[]"
             );
-
             return Array.isArray(data) ? data : [];
         } catch (error) {
             return [];
         }
     }
 
-    // SAVE FOOD LISTINGS
+    // SAVE FOODS
 
     function saveFoods(foods) {
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(foods)
-        );
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(foods));
     }
 
     // GET RESERVATIONS
@@ -69,7 +65,6 @@ document.addEventListener("DOMContentLoaded", function () {
             const data = JSON.parse(
                 localStorage.getItem(RESERVATION_KEY) || "[]"
             );
-
             return Array.isArray(data) ? data : [];
         } catch (error) {
             return [];
@@ -83,6 +78,110 @@ document.addEventListener("DOMContentLoaded", function () {
             RESERVATION_KEY,
             JSON.stringify(reservations)
         );
+    }
+
+    // READ TOTAL QUANTITY AND UNIT
+
+    function parseQuantity(value) {
+        const match = String(value || "").trim().match(
+            /^(\d+(?:\.\d+)?)\s*(.*)$/
+        );
+
+        if (!match) {
+            return {
+                total: 0,
+                unit: ""
+            };
+        }
+
+        return {
+            total: Number(match[1]),
+            unit: match[2].trim()
+        };
+    }
+
+    // GET RESERVED / COLLECTED QUANTITY
+
+    function getQuantityInfo(food) {
+
+        const parsed = parseQuantity(food.quantity);
+        const reservations = getReservations();
+
+        let pending = 0;
+        let confirmed = 0;
+        let collected = 0;
+
+        reservations.forEach(function (reservation) {
+
+            if (reservation.foodId !== food.id) return;
+
+            const quantity = Number(
+                parseQuantity(reservation.requestedQuantity).total ||
+                reservation.requestedQuantity ||
+                0
+            );
+
+            if (!Number.isFinite(quantity) || quantity <= 0) return;
+
+            if (reservation.status === "Pending") {
+                pending += quantity;
+            }
+
+            if (reservation.status === "Confirmed") {
+                confirmed += quantity;
+            }
+
+            if (reservation.status === "Collected") {
+                collected += quantity;
+            }
+        });
+
+        const used = pending + confirmed + collected;
+
+        return {
+            total: parsed.total,
+            unit: parsed.unit,
+            pending: pending,
+            confirmed: confirmed,
+            collected: collected,
+            used: used,
+            available: Math.max(0, parsed.total - used)
+        };
+    }
+
+    // UPDATE FOOD STATUS AUTOMATICALLY
+
+    function updateFoodStatus(food) {
+
+        const info = getQuantityInfo(food);
+
+        if (info.available > 0) {
+            food.status = "Available";
+        } else if (
+            info.collected >= info.total &&
+            info.total > 0
+        ) {
+            food.status = "Collected";
+        } else {
+            food.status = "Reserved";
+        }
+
+        return info;
+    }
+
+    // CHECK ACTIVE RESERVATIONS
+
+    function hasActiveReservations(foodId) {
+
+        return getReservations().some(function (reservation) {
+            return (
+                reservation.foodId === foodId &&
+                (
+                    reservation.status === "Pending" ||
+                    reservation.status === "Confirmed"
+                )
+            );
+        });
     }
 
     // CREATE BUTTON
@@ -159,8 +258,15 @@ document.addEventListener("DOMContentLoaded", function () {
             details.appendChild(row);
         }
 
+        const info = updateFoodStatus(item);
+
         addDetail("Location", item.location);
-        addDetail("Quantity", item.quantity);
+        addDetail("Total Quantity", item.quantity);
+
+        addDetail(
+            "Available Quantity",
+            info.available + (info.unit ? " " + info.unit : "")
+        );
 
         addDetail(
             "Price",
@@ -169,26 +275,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // FOOD STATUS
 
-        const currentStatus = item.status || "Available";
-
         const status = document.createElement("p");
 
         status.style.marginTop = "10px";
         status.style.fontWeight = "bold";
 
-        status.textContent =
-            currentStatus === "Reserved"
-                ? "● Reserved"
-                : currentStatus === "Collected"
-                    ? "● Collected"
-                    : "● Available";
-
-        status.style.color =
-            currentStatus === "Reserved"
-                ? "#d97706"
-                : currentStatus === "Collected"
-                    ? "#b83c3c"
-                    : "#286b40";
+        if (info.available > 0) {
+            status.textContent = "● Available";
+            status.style.color = "#286b40";
+        } else if (
+            info.collected >= info.total &&
+            info.total > 0
+        ) {
+            status.textContent = "● Collected";
+            status.style.color = "#b83c3c";
+        } else {
+            status.textContent = "● Fully Reserved";
+            status.style.color = "#d97706";
+        }
 
         // RESERVE BUTTON
 
@@ -199,14 +303,16 @@ document.addEventListener("DOMContentLoaded", function () {
             : "food-action-btn orange";
 
         reserveButton.textContent =
-            currentStatus === "Reserved"
-                ? "Already Reserved"
-                : currentStatus === "Collected"
-                    ? "Food Collected"
-                    : "Reserve Food";
+            info.available <= 0
+                ? (
+                    info.collected >= info.total &&
+                    info.total > 0
+                        ? "Food Collected"
+                        : "Fully Reserved"
+                )
+                : "Reserve Food";
 
-        reserveButton.disabled =
-            currentStatus !== "Available";
+        reserveButton.disabled = info.available <= 0;
 
         if (reserveButton.disabled) {
             reserveButton.style.opacity = "0.5";
@@ -214,11 +320,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         reserveButton.addEventListener("click", function () {
-
-            if (item.status === "Available" || !item.status) {
+            if (info.available > 0) {
                 window.reserveFood(item.id);
             }
-
         });
 
         card.append(
@@ -230,7 +334,6 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         // MANAGEMENT BUTTONS
-        // Only user-created listings are manageable.
 
         if (!isSample) {
 
@@ -250,11 +353,9 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
             const availabilityButton = createButton(
-                currentStatus === "Collected"
+                item.status === "Collected"
                     ? "Mark Available"
-                    : currentStatus === "Reserved"
-                        ? "Reserved"
-                        : "Mark Collected",
+                    : "Mark Collected",
                 "#d97706",
                 function () {
                     window.toggleFoodStatus(item.id);
@@ -269,13 +370,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             );
 
-            if (currentStatus === "Reserved") {
-                editButton.disabled = true;
-                availabilityButton.disabled = true;
-                deleteButton.disabled = true;
+            if (hasActiveReservations(item.id)) {
 
                 [editButton, availabilityButton, deleteButton]
                     .forEach(function (button) {
+                        button.disabled = true;
                         button.style.opacity = "0.5";
                         button.style.cursor = "not-allowed";
                     });
@@ -324,18 +423,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
             foodListings.appendChild(card);
         });
+
+        saveFoods(savedFoods);
     }
 
     // CATEGORY FILTER
 
     window.showFood = function (category) {
-
         activeCategory = category;
-
         renderFoods();
     };
 
-    // RESERVE FOOD
+    // RESERVE FOOD - PARTIAL QUANTITY
 
     window.reserveFood = function (foodId) {
 
@@ -353,19 +452,15 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        if ((item.status || "Available") !== "Available") {
+        const info = getQuantityInfo(item);
 
-            if (reservationMessage) {
-                reservationMessage.textContent =
-                    "Sorry! This food is not available for reservation.";
-            }
-
+        if (info.available <= 0) {
+            alert("Sorry! No quantity is currently available.");
+            renderFoods();
             return;
         }
 
-        const receiverName = prompt(
-            "Enter receiver name:"
-        );
+        const receiverName = prompt("Enter receiver name:");
 
         if (!receiverName || !receiverName.trim()) return;
 
@@ -381,7 +476,311 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         const requestedQuantity = prompt(
-            "Enter required quantity:"
+            "Available: " + info.available +
+            (info.unit ? " " + info.unit : "") +
+            "\nEnter the number of units you need:"
+        );
+
+        if (
+            requestedQuantity === null ||
+            !requestedQuantity.trim()
+        ) {
+            return;
+        }
+
+        const quantity = Number(requestedQuantity.trim());
+
+        if (
+            !Number.isFinite(quantity) ||
+            quantity <= 0 ||
+            quantity > info.available
+        ) {
+            alert(
+                "Please enter a valid quantity between 1 and " +
+                info.available + "."
+            );
+            return;
+        }
+
+        const reservations = getReservations();
+
+        // RECHECK AVAILABLE STOCK
+
+        const latestInfo = getQuantityInfo(item);
+
+        if (quantity > latestInfo.available) {
+            alert("Sorry! The requested quantity is no longer available.");
+            return;
+        }
+
+        const reservation = {
+
+            id: "reservation-" + Date.now(),
+
+            foodId: item.id,
+            hotel: item.hotel,
+            food: item.food,
+
+            receiverName: receiverName.trim(),
+            receiverContact: receiverContact.trim(),
+
+            requestedQuantity: quantity,
+            requestedUnit: info.unit,
+
+            status: "Pending",
+
+            date: new Date().toISOString()
+        };
+
+        reservations.push(reservation);
+
+        saveReservations(reservations);
+
+        updateFoodStatus(item);
+        saveFoods(foods);
+
+        renderFoods();
+
+        const remaining = getQuantityInfo(item).available;
+
+        if (reservationMessage) {
+            reservationMessage.textContent =
+                "Reservation request submitted! " +
+                quantity + (info.unit ? " " + info.unit : "") +
+                " requested. Remaining: " +
+                remaining + (info.unit ? " " + info.unit : "") +
+                ". Awaiting admin confirmation.";
+        } else {
+            alert("Reservation request submitted successfully!");
+        }
+    };
+
+    // EDIT FOOD LISTING
+
+    window.editFood = function (foodId) {
+
+        const foods = getSavedFoods();
+
+        const index = foods.findIndex(
+            food => food.id === foodId
+        );
+
+        if (index === -1) return;
+
+        const item = foods[index];
+
+        if (hasActiveReservations(foodId)) {
+            alert("This food has pending or confirmed reservations and cannot be edited.");
+            return;
+        }
+
+        const hotel = prompt("Enter hotel name:", item.hotel);
+        if (hotel === null) return;
+
+        const food = prompt("Enter food name:", item.food);
+        if (food === null) return;
+
+        const quantity = prompt(
+            "Enter total food quantity (example: 10 packets):",
+            item.quantity
+        );
+        if (quantity === null) return;
+
+        const parsedQuantity = parseQuantity(quantity);
+
+        if (parsedQuantity.total <= 0) {
+            alert("Enter a valid quantity, for example 10 packets.");
+            return;
+        }
+
+        const location = prompt("Enter location:", item.location);
+        if (location === null) return;
+
+        const category = prompt(
+            "Enter category: Free or Affordable",
+            item.category
+        );
+        if (category === null) return;
+
+        const normalizedCategory = category.trim().toLowerCase();
+
+        if (
+            normalizedCategory !== "free" &&
+            normalizedCategory !== "affordable"
+        ) {
+            alert("Please enter Free or Affordable.");
+            return;
+        }
+
+        const price = prompt("Enter price:", item.price);
+        if (price === null) return;
+
+        const contact = prompt(
+            "Enter 10-digit contact number:",
+            item.contact
+        );
+        if (contact === null) return;
+
+        if (
+            !hotel.trim() ||
+            !food.trim() ||
+            !location.trim()
+        ) {
+            alert("Please complete all required details.");
+            return;
+        }
+
+        if (!/^[0-9]{10}$/.test(contact.trim())) {
+            alert("Enter a valid 10-digit contact number.");
+            return;
+        }
+
+        if (
+            normalizedCategory === "free" &&
+            price.trim() !== "0"
+        ) {
+            alert("Free food must have a price of 0.");
+            return;
+        }
+
+        if (
+            normalizedCategory === "affordable" &&
+            (
+                !Number.isFinite(Number(price)) ||
+                Number(price) <= 0
+            )
+        ) {
+            alert("Enter a valid affordable price.");
+            return;
+        }
+
+        foods[index] = {
+            ...item,
+            hotel: hotel.trim(),
+            food: food.trim(),
+            quantity: quantity.trim(),
+            location: location.trim(),
+            category:
+                normalizedCategory === "free"
+                    ? "Free"
+                    : "Affordable",
+            price:
+                normalizedCategory === "free"
+                    ? "0"
+                    : price.trim(),
+            contact: contact.trim(),
+            status: "Available"
+        };
+
+        saveFoods(foods);
+        renderFoods();
+
+        alert("Food listing updated successfully!");
+    };
+
+    // DELETE FOOD LISTING
+
+    window.deleteFood = function (foodId) {
+
+        const foods = getSavedFoods();
+
+        const item = foods.find(
+            food => food.id === foodId
+        );
+
+        if (!item) return;
+
+        if (hasActiveReservations(foodId)) {
+            alert("This food has pending or confirmed reservations and cannot be deleted.");
+            return;
+        }
+
+        const confirmed = confirm(
+            "Are you sure you want to delete this food listing?"
+        );
+
+        if (!confirmed) return;
+
+        saveFoods(
+            foods.filter(food => food.id !== foodId)
+        );
+
+        renderFoods();
+
+        alert("Food listing deleted successfully!");
+    };
+
+    // CHANGE FOOD AVAILABILITY
+
+    window.toggleFoodStatus = function (foodId) {
+
+        const foods = getSavedFoods();
+
+        const item = foods.find(
+            food => food.id === foodId
+        );
+
+        if (!item) return;
+
+        if (hasActiveReservations(foodId)) {
+            alert("This food has pending or confirmed reservations. Manage them through the Admin Dashboard.");
+            return;
+        }
+
+        const info = getQuantityInfo(item);
+
+        if (info.available <= 0) {
+            alert("No available quantity remains.");
+            return;
+        }
+
+        if (item.status === "Collected") {
+
+            const confirmed = confirm(
+                "Make this food available again?"
+            );
+
+            if (!confirmed) return;
+
+            item.status = "Available";
+
+        } else {
+
+            const confirmed = confirm(
+                "Mark this food as collected?"
+            );
+
+            if (!confirmed) return;
+
+            item.status = "Collected";
+        }
+
+        saveFoods(foods);
+        renderFoods();
+    };
+
+    // ADD NEW FOOD LISTING
+
+    if (form) {
+
+        form.addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            const hotel = hotelInput.value.trim();
+            const food = foodInput.value.trim();
+
+            const quantity =
+                document.getElementById("quantity").value.trim();
+
+            const location =
+                document.getElementById("location").value.trim();
+
+            const categoryValue =
+                document.getElementById("category").value;
+
+            const category =
+    "Enter required quantity:"
         );
 
         if (
