@@ -1,0 +1,400 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Admin Dashboard | NourishLoop</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f5f7f1;
+    color: #26352b;
+    padding-bottom: 30px;
+}
+
+header {
+    background: white;
+    padding: 18px 6%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+}
+
+.logo {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+
+header h2 {
+    color: #245c38;
+}
+
+header p {
+    color: #718071;
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+.container {
+    width: 92%;
+    max-width: 1100px;
+    margin: 30px auto;
+}
+
+h1 {
+    color: #245c38;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #718071;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #e4e9df;
+}
+
+.stat-card p {
+    color: #718071;
+    font-size: 13px;
+}
+
+.stat-card h2 {
+    color: #286b40;
+    margin-top: 10px;
+    font-size: 27px;
+}
+
+.section-title {
+    color: #245c38;
+    margin-bottom: 15px;
+}
+
+.complaint-card {
+    background: white;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 12px;
+    border: 1px solid #e4e9df;
+}
+
+.complaint-card h3 {
+    color: #245c38;
+    margin-bottom: 12px;
+}
+
+.complaint-card p {
+    margin: 8px 0;
+    line-height: 1.5;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #fff3cd;
+    color: #856404;
+    font-size: 12px;
+    font-weight: bold;
+    margin: 8px 0;
+}
+
+.status.verified {
+    background: #d9f4df;
+    color: #236b38;
+}
+
+.status.rejected {
+    background: #fce0e0;
+    color: #a12626;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.verify {
+    background: #286b40;
+    color: white;
+}
+
+.reject {
+    background: #b83c3c;
+    color: white;
+}
+
+.empty {
+    background: white;
+    text-align: center;
+    padding: 35px 15px;
+    border-radius: 12px;
+    color: #718071;
+}
+
+.refresh {
+    background: #245c38;
+    color: white;
+    margin-bottom: 18px;
+}
+
+.note {
+    color: #718071;
+    font-size: 12px;
+    margin-top: 20px;
+    line-height: 1.5;
+}
+
+@media(max-width: 600px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .container {
+        width: 94%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <img src="nourishloop-logo.png"
+         alt="NourishLoop Logo"
+         class="logo">
+
+    <div>
+        <h2>NourishLoop</h2>
+        <p>ADMIN DASHBOARD</p>
+    </div>
+</header>
+
+<main class="container">
+
+    <h1>Admin Dashboard</h1>
+
+    <p class="subtitle">
+        Manage and review complaints submitted by NourishLoop users.
+    </p>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <p>Total Complaints</p>
+            <h2 id="totalCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Verified</p>
+            <h2 id="verifiedCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Rejected</p>
+            <h2 id="rejectedCount">0</h2>
+        </div>
+
+    </section>
+
+    <h2 class="section-title">Complaint Management</h2>
+
+    <button class="refresh" onclick="loadComplaints()">
+        ↻ Refresh Complaints
+    </button>
+
+    <div id="complaintList"></div>
+
+    <p class="note">
+        Prototype notice: This dashboard uses browser LocalStorage.
+        It is not connected to a central database. Do not use it
+        to store real customer information or make actual enforcement
+        decisions. A secure backend and administrator login are
+        required before public deployment.
+    </p>
+
+</main>
+
+<script>
+
+function loadComplaints() {
+
+    let complaints = [];
+
+    try {
+        complaints = JSON.parse(
+            localStorage.getItem("nourishloopComplaints") || "[]"
+        );
+
+        if (!Array.isArray(complaints)) {
+            complaints = [];
+        }
+    } catch (error) {
+        complaints = [];
+    }
+
+    const list = document.getElementById("complaintList");
+
+    let verified = 0;
+    let rejected = 0;
+
+    complaints.forEach(complaint => {
+        if (complaint.status === "Verified") verified++;
+        if (complaint.status === "Rejected") rejected++;
+    });
+
+    document.getElementById("totalCount").textContent =
+        complaints.length;
+
+    document.getElementById("verifiedCount").textContent =
+        verified;
+
+    document.getElementById("rejectedCount").textContent =
+        rejected;
+
+    list.innerHTML = "";
+
+    if (complaints.length === 0) {
+        list.innerHTML = `
+            <div class="empty">
+                <h3>No Complaints Yet</h3>
+                <p>Submitted complaints will appear here.</p>
+            </div>
+        `;
+        return;
+    }
+
+    complaints.forEach((complaint, index) => {
+
+        const card = document.createElement("div");
+        card.className = "complaint-card";
+
+        const status = complaint.status || "Pending";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Complaint #" + (index + 1);
+
+        const fields = [
+            ["User", complaint.name],
+            ["Hotel", complaint.hotel],
+            ["Category", complaint.category],
+            ["Description", complaint.details],
+            ["Contact", complaint.contact],
+            ["Date", complaint.date
+                ? new Date(complaint.date).toLocaleString()
+                : "Not available"]
+        ];
+
+        card.appendChild(heading);
+
+        fields.forEach(([label, value]) => {
+            const p = document.createElement("p");
+            p.textContent = label + ": " + (value || "Not provided");
+            card.appendChild(p);
+        });
+
+        const statusBadge = document.createElement("span");
+        statusBadge.className = "status";
+
+        if (status === "Verified") {
+            statusBadge.classList.add("verified");
+        } else if (status === "Rejected") {
+            statusBadge.classList.add("rejected");
+        }
+
+        statusBadge.textContent = "Status: " + status;
+        card.appendChild(statusBadge);
+
+        if (status === "Pending") {
+
+            const actions = document.createElement("div");
+            actions.className = "actions";
+
+            const verifyButton = document.createElement("button");
+            verifyButton.className = "verify";
+            verifyButton.textContent = "Mark Verified";
+            verifyButton.onclick = () => updateStatus(index, "Verified");
+
+            const rejectButton = document.createElement("button");
+            rejectButton.className = "reject";
+            rejectButton.textContent = "Reject";
+            rejectButton.onclick = () => updateStatus(index, "Rejected");
+
+            actions.appendChild(verifyButton);
+            actions.appendChild(rejectButton);
+            card.appendChild(actions);
+        }
+
+        list.appendChild(card);
+    });
+}
+
+function updateStatus(index, status) {
+
+    let complaints = [];
+
+    try {
+        complaints = JSON.parse(
+            localStorage.getItem("nourishloopComplaints") || "[]"
+        );
+    } catch (error) {
+        alert("Unable to read complaints.");
+        return;
+    }
+
+    if (!Array.isArray(complaints) || !complaints[index]) {
+        alert("Complaint not found.");
+        return;
+    }
+
+    complaints[index].status = status;
+
+    localStorage.setItem(
+        "nourishloopComplaints",
+        JSON.stringify(complaints)
+    );
+
+    loadComplaints();
+}
+
+loadComplaints();
+
+</script>
+
+</body>
+</html>
