@@ -2,6 +2,7 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     const STORAGE_KEY = "nourishloopFoods";
+    const RESERVATION_KEY = "nourishloopReservations";
 
     const form = document.getElementById("foodForm");
     const foodListings = document.getElementById("foodListings");
@@ -47,7 +48,6 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
             return Array.isArray(data) ? data : [];
-
         } catch (error) {
             return [];
         }
@@ -59,6 +59,29 @@ document.addEventListener("DOMContentLoaded", function () {
         localStorage.setItem(
             STORAGE_KEY,
             JSON.stringify(foods)
+        );
+    }
+
+    // GET RESERVATIONS
+
+    function getReservations() {
+        try {
+            const data = JSON.parse(
+                localStorage.getItem(RESERVATION_KEY) || "[]"
+            );
+
+            return Array.isArray(data) ? data : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    // SAVE RESERVATIONS
+
+    function saveReservations(reservations) {
+        localStorage.setItem(
+            RESERVATION_KEY,
+            JSON.stringify(reservations)
         );
     }
 
@@ -93,14 +116,13 @@ document.addEventListener("DOMContentLoaded", function () {
         card.className = "food-card";
         card.dataset.category = item.category;
 
-        const isFree = item.category === "Free";
-        const isAvailable = item.status !== "Collected";
-
         const heading = document.createElement("div");
         heading.className = "food-card-heading";
 
         const foodName = document.createElement("h3");
         foodName.textContent = item.food;
+
+        const isFree = item.category === "Free";
 
         const tag = document.createElement("span");
 
@@ -145,20 +167,28 @@ document.addEventListener("DOMContentLoaded", function () {
             isFree ? "Free" : "₹" + item.price
         );
 
-        // AVAILABILITY STATUS
+        // FOOD STATUS
+
+        const currentStatus = item.status || "Available";
 
         const status = document.createElement("p");
 
         status.style.marginTop = "10px";
         status.style.fontWeight = "bold";
 
-        status.style.color = isAvailable
-            ? "#286b40"
-            : "#b83c3c";
+        status.textContent =
+            currentStatus === "Reserved"
+                ? "● Reserved"
+                : currentStatus === "Collected"
+                    ? "● Collected"
+                    : "● Available";
 
-        status.textContent = isAvailable
-            ? "● Available"
-            : "● Collected";
+        status.style.color =
+            currentStatus === "Reserved"
+                ? "#d97706"
+                : currentStatus === "Collected"
+                    ? "#b83c3c"
+                    : "#286b40";
 
         // RESERVE BUTTON
 
@@ -168,20 +198,24 @@ document.addEventListener("DOMContentLoaded", function () {
             ? "food-action-btn"
             : "food-action-btn orange";
 
-        reserveButton.textContent = isAvailable
-            ? "Reserve Food"
-            : "Food Collected";
+        reserveButton.textContent =
+            currentStatus === "Reserved"
+                ? "Already Reserved"
+                : currentStatus === "Collected"
+                    ? "Food Collected"
+                    : "Reserve Food";
 
-        reserveButton.disabled = !isAvailable;
+        reserveButton.disabled =
+            currentStatus !== "Available";
 
-        if (!isAvailable) {
+        if (reserveButton.disabled) {
             reserveButton.style.opacity = "0.5";
             reserveButton.style.cursor = "not-allowed";
         }
 
         reserveButton.addEventListener("click", function () {
 
-            if (isAvailable) {
+            if (item.status === "Available" || !item.status) {
                 window.reserveFood(item.id);
             }
 
@@ -216,7 +250,11 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
             const availabilityButton = createButton(
-                isAvailable ? "Mark Collected" : "Mark Available",
+                currentStatus === "Collected"
+                    ? "Mark Available"
+                    : currentStatus === "Reserved"
+                        ? "Reserved"
+                        : "Mark Collected",
                 "#d97706",
                 function () {
                     window.toggleFoodStatus(item.id);
@@ -230,6 +268,18 @@ document.addEventListener("DOMContentLoaded", function () {
                     window.deleteFood(item.id);
                 }
             );
+
+            if (currentStatus === "Reserved") {
+                editButton.disabled = true;
+                availabilityButton.disabled = true;
+                deleteButton.disabled = true;
+
+                [editButton, availabilityButton, deleteButton]
+                    .forEach(function (button) {
+                        button.style.opacity = "0.5";
+                        button.style.cursor = "not-allowed";
+                    });
+            }
 
             management.append(
                 editButton,
@@ -289,22 +339,110 @@ document.addEventListener("DOMContentLoaded", function () {
 
     window.reserveFood = function (foodId) {
 
-        if (!reservationMessage) return;
+        const foods = getSavedFoods();
 
-        const item = getSavedFoods().find(
+        const item = foods.find(
             food => food.id === foodId
         );
 
-        if (item && item.status === "Collected") {
+        if (!item) {
+            if (reservationMessage) {
+                reservationMessage.textContent =
+                    "Demo food listings cannot be reserved.";
+            }
+            return;
+        }
 
-            reservationMessage.textContent =
-                "Sorry! This food has already been collected.";
+        if ((item.status || "Available") !== "Available") {
+
+            if (reservationMessage) {
+                reservationMessage.textContent =
+                    "Sorry! This food is not available for reservation.";
+            }
 
             return;
         }
 
-        reservationMessage.textContent =
-            "Demo only: Food selected. A real reservation system will be added later.";
+        const receiverName = prompt(
+            "Enter receiver name:"
+        );
+
+        if (!receiverName || !receiverName.trim()) return;
+
+        const receiverContact = prompt(
+            "Enter a 10-digit contact number:"
+        );
+
+        if (!receiverContact) return;
+
+        if (!/^[0-9]{10}$/.test(receiverContact.trim())) {
+            alert("Please enter a valid 10-digit contact number.");
+            return;
+        }
+
+        const requestedQuantity = prompt(
+            "Enter required quantity:"
+        );
+
+        if (
+            !requestedQuantity ||
+            !requestedQuantity.trim()
+        ) {
+            return;
+        }
+
+        const reservations = getReservations();
+
+        // CHECK FOR AN EXISTING PENDING OR CONFIRMED RESERVATION
+
+        const existingReservation = reservations.find(
+            reservation =>
+                reservation.foodId === foodId &&
+                (
+                    reservation.status === "Pending" ||
+                    reservation.status === "Confirmed"
+                )
+        );
+
+        if (existingReservation) {
+            alert("This food already has an active reservation.");
+            return;
+        }
+
+        const reservation = {
+
+            id: "reservation-" + Date.now(),
+
+            foodId: item.id,
+            hotel: item.hotel,
+            food: item.food,
+
+            receiverName: receiverName.trim(),
+            receiverContact: receiverContact.trim(),
+
+            requestedQuantity: requestedQuantity.trim(),
+
+            status: "Pending",
+
+            date: new Date().toISOString()
+        };
+
+        reservations.push(reservation);
+
+        item.status = "Reserved";
+        item.reservationId = reservation.id;
+
+        saveReservations(reservations);
+        saveFoods(foods);
+
+        renderFoods();
+
+        if (reservationMessage) {
+            reservationMessage.textContent =
+                "Reservation request submitted successfully! Awaiting confirmation.";
+        } else {
+            alert("Reservation request submitted successfully!");
+        }
     };
 
     // EDIT FOOD LISTING
@@ -320,6 +458,11 @@ document.addEventListener("DOMContentLoaded", function () {
         if (index === -1) return;
 
         const item = foods[index];
+
+        if (item.status === "Reserved") {
+            alert("This food has an active reservation and cannot be edited.");
+            return;
+        }
 
         const hotel = prompt(
             "Enter hotel name:",
@@ -417,18 +560,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
         foods[index] = {
             ...item,
+
             hotel: hotel.trim(),
             food: food.trim(),
             quantity: quantity.trim(),
             location: location.trim(),
+
             category:
                 normalizedCategory === "free"
                     ? "Free"
                     : "Affordable",
+
             price:
                 normalizedCategory === "free"
                     ? "0"
                     : price.trim(),
+
             contact: contact.trim()
         };
 
@@ -443,24 +590,37 @@ document.addEventListener("DOMContentLoaded", function () {
 
     window.deleteFood = function (foodId) {
 
+        const foods = getSavedFoods();
+
+        const item = foods.find(
+            food => food.id === foodId
+        );
+
+        if (!item) return;
+
+        if (item.status === "Reserved") {
+            alert("This food has an active reservation and cannot be deleted.");
+            return;
+        }
+
         const confirmed = confirm(
             "Are you sure you want to delete this food listing?"
         );
 
         if (!confirmed) return;
 
-        const foods = getSavedFoods().filter(
+        const updatedFoods = foods.filter(
             food => food.id !== foodId
         );
 
-        saveFoods(foods);
+        saveFoods(updatedFoods);
 
         renderFoods();
 
         alert("Food listing deleted successfully!");
     };
 
-    // CHANGE AVAILABILITY
+    // CHANGE FOOD AVAILABILITY
 
     window.toggleFoodStatus = function (foodId) {
 
@@ -472,7 +632,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!item) return;
 
+        if (item.status === "Reserved") {
+            alert("This food has an active reservation. Manage it through the Admin Dashboard.");
+            return;
+        }
+
         if (item.status === "Collected") {
+
+            const confirmed = confirm(
+                "Make this food available again?"
+            );
+
+            if (!confirmed) return;
 
             item.status = "Available";
 
@@ -531,17 +702,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 !contact ||
                 !categoryValue
             ) {
-                messageBox.textContent =
-                    "Please fill in all required details.";
-
+                if (messageBox) {
+                    messageBox.textContent =
+                        "Please fill in all required details.";
+                }
                 return;
             }
 
             if (!/^[0-9]{10}$/.test(contact)) {
 
-                messageBox.textContent =
-                    "Please enter a valid 10-digit contact number.";
-
+                if (messageBox) {
+                    messageBox.textContent =
+                        "Please enter a valid 10-digit contact number.";
+                }
                 return;
             }
 
@@ -551,9 +724,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 Number(price) !== 0
             ) {
 
-                messageBox.textContent =
-                    "Free food must have a price of 0.";
-
+                if (messageBox) {
+                    messageBox.textContent =
+                        "Free food must have a price of 0.";
+                }
                 return;
             }
 
@@ -566,9 +740,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 )
             ) {
 
-                messageBox.textContent =
-                    "Please enter a valid affordable price.";
-
+                if (messageBox) {
+                    messageBox.textContent =
+                        "Please enter a valid affordable price.";
+                }
                 return;
             }
 
@@ -600,13 +775,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
             form.reset();
 
-            messageBox.textContent =
-                "Food listing added successfully!";
+            if (messageBox) {
+                messageBox.textContent =
+                    "Food listing added successfully!";
+            }
 
             renderFoods();
-
         });
-
     }
 
     // INITIAL DISPLAY
