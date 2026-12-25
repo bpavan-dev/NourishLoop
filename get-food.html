@@ -2,315 +2,102 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Get Food | NourishLoop</title>
-
-<link rel="stylesheet" href="style.css">
-
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: #f7f8f2;
-    color: #26352b;
-    padding-bottom: 85px;
-}
-
-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 6%;
-    background: white;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-}
-
-.logo {
-    width: 48px;
-    height: 48px;
-    object-fit: contain;
-}
-
-.brand h2 {
-    color: #245c38;
-    font-size: 21px;
-}
-
-.brand p {
-    color: #718071;
-    font-size: 11px;
-    margin-top: 3px;
-}
-
-.page-heading {
-    width: 90%;
-    margin: 28px auto 20px;
-}
-
-.page-heading h1 {
-    color: #245c38;
-    font-size: 28px;
-    margin-bottom: 9px;
-}
-
-.page-heading p {
-    color: #68756c;
-    line-height: 1.6;
-}
-
-.filter-container {
-    width: 90%;
-    margin: 0 auto 20px;
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.filter-btn {
-    padding: 10px 17px;
-    border: 1px solid #286b40;
-    border-radius: 25px;
-    background: white;
-    color: #286b40;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.filter-btn.active {
-    background: #286b40;
-    color: white;
-}
-
-.food-listings {
-    width: 90%;
-    max-width: 750px;
-    margin: 0 auto 35px;
-}
-
-.food-card {
-    background: white;
-    padding: 20px;
-    margin-bottom: 17px;
-    border-radius: 15px;
-    border: 1px solid #e6eadf;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.04);
-}
-
-.food-card-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-}
-
-.food-card-heading h3 {
-    color: #245c38;
-    font-size: 19px;
-}
-
-.food-tag {
-    background: #e3f3e5;
-    color: #24713b;
-    padding: 6px 10px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: bold;
-    white-space: nowrap;
-}
-
-.food-tag.affordable {
-    background: #fff0dc;
-    color: #a36523;
-}
-
-.food-restaurant {
-    color: #526454;
-    font-weight: bold;
-    margin-bottom: 14px;
-}
-
-.food-details {
-    border-top: 1px solid #edf0e9;
-    padding-top: 12px;
-}
-
-.food-detail-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    margin: 9px 0;
-    font-size: 14px;
-}
-
-.food-detail-row span {
-    color: #718071;
-}
-
-.food-detail-row strong {
-    color: #26352b;
-    text-align: right;
-}
-
-.food-action-btn {
-    width: 100%;
-    margin-top: 15px;
-    padding: 12px;
-    background: #286b40;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.food-action-btn.orange {
-    background: #e58c32;
-}
-
-#reservationMessage {
-    width: 90%;
-    max-width: 750px;
-    margin: 0 auto 20px;
-    color: #286b40;
-    font-size: 14px;
-}
-
-.bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    background: white;
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    padding: 11px 3px;
-    box-shadow: 0 -3px 15px rgba(0,0,0,0.09);
-    z-index: 1000;
-}
-
-.bottom-nav a {
-    text-decoration: none;
-    color: #788278;
-    font-size: 11px;
-    text-align: center;
-    flex: 1;
-    font-weight: 600;
-}
-
-.bottom-nav a span {
-    display: block;
-    font-size: 21px;
-    margin-bottom: 4px;
-}
-
-.bottom-nav a.active {
-    color: #286b40;
-}
-
-@media(max-width: 500px) {
-    .food-card {
-        padding: 16px;
-    }
-
-    .food-card-heading h3 {
-        font-size: 16px;
-    }
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get Food | NourishLoop</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<header>
-    <img src="nourishloop-logo.png" alt="NourishLoop Logo" class="logo">
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <img src="nourishloop-logo.png" alt="NourishLoop Logo">
+                <span>NourishLoop</span>
+            </div>
 
-    <div class="brand">
-        <h2>NourishLoop</h2>
-        <p>GOOD FOOD. LESS WASTE. GREATER IMPACT.</p>
-    </div>
-</header>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="give-food.html">Give Food</a>
+                <a href="get-food.html" class="active">Get Food</a>
+                <a href="complaint.html">Complaint Box</a>
+            </div>
+        </nav>
+    </header>
 
-<section class="page-heading">
-    <h1>Get Food</h1>
+    <main class="container">
 
-    <p>
-        Explore available food shared by hotels, restaurants
-        and other food providers through NourishLoop.
-    </p>
-</section>
+        <section class="page-heading">
+            <h1>Get Food</h1>
+            <p>
+                Find available surplus food near you and reserve
+                the quantity you need.
+            </p>
+        </section>
 
-<div class="filter-container">
+        <section class="food-section">
 
-    <button class="filter-btn active"
-            onclick="showFood('All', this)">
-        All Food
-    </button>
+            <h2>Available Food Listings</h2>
 
-    <button class="filter-btn"
-            onclick="showFood('Free', this)">
-        Free
-    </button>
+            <div class="filter-buttons">
+                <button
+                    type="button"
+                    class="filter-btn active"
+                    onclick="handleFoodFilter('All', this)">
+                    All
+                </button>
 
-    <button class="filter-btn"
-            onclick="showFood('Affordable', this)">
-        Affordable
-    </button>
+                <button
+                    type="button"
+                    class="filter-btn"
+                    onclick="handleFoodFilter('Free', this)">
+                    Free
+                </button>
 
-</div>
+                <button
+                    type="button"
+                    class="filter-btn"
+                    onclick="handleFoodFilter('Affordable', this)">
+                    Affordable
+                </button>
+            </div>
 
-<section id="foodListings" class="food-listings"></section>
+            <div id="foodListings" class="food-listings">
+                <p>Loading food listings...</p>
+            </div>
 
-<div id="reservationMessage" aria-live="polite"></div>
+            <div id="reservationMessage"></div>
 
-<nav class="bottom-nav">
+        </section>
 
-    <a href="index.html">
-        <span>⌂</span>
-        Home
-    </a>
+    </main>
 
-    <a href="give-food.html">
-        <span>＋</span>
-        Give Food
-    </a>
+    <footer>
+        <p>
+            © 2026 NourishLoop |
+            GOOD FOOD. LESS WASTE. GREATER IMPACT.
+        </p>
+    </footer>
 
-    <a href="get-food.html" class="active">
-        <span>♧</span>
-        Get Food
-    </a>
+    <script src="script.js"></script>
 
-    <a href="complaint.html">
-        <span>⚑</span>
-        Complaint
-    </a>
+    <script>
+        function handleFoodFilter(category, selectedButton) {
 
-</nav>
+            if (typeof window.showFood === "function") {
+                window.showFood(category);
+            }
 
-<script src="script.js"></script>
+            document.querySelectorAll(".filter-btn").forEach(
+                function(button) {
+                    button.classList.remove("active");
+                }
+            );
 
-<script>
-function showFood(category, selectedButton) {
-
-    window.showFood(category);
-
-    document.querySelectorAll(".filter-btn").forEach(function(button) {
-        button.classList.remove("active");
-    });
-
-    selectedButton.classList.add("active");
-}
-</script>
+            selectedButton.classList.add("active");
+        }
+    </script>
 
 </body>
 </html>
-
