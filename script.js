@@ -338,3 +338,166 @@ document.addEventListener("DOMContentLoaded", function () {
         renderFoods();
     };
     
+    // RESERVE FOOD
+    window.reserveFood = function (foodId) {
+        const foods = getSavedFoods();
+
+        const foodIndex = foods.findIndex(function (food) {
+            return String(food.id) === String(foodId);
+        });
+
+        if (foodIndex === -1) {
+            alert("Food listing not found.");
+            return;
+        }
+
+        const food = foods[foodIndex];
+        const quantityInfo = getQuantityInfo(food);
+
+        if (quantityInfo.available <= 0) {
+            alert("Sorry, no packets are available.");
+            renderFoods();
+            return;
+        }
+
+        const requestedQuantity = Number(
+            prompt(
+                "How many packets do you need? Available: " +
+                quantityInfo.available
+            )
+        );
+
+        if (
+            !Number.isInteger(requestedQuantity) ||
+            requestedQuantity <= 0
+        ) {
+            alert("Please enter a valid packet quantity.");
+            return;
+        }
+
+        if (requestedQuantity > quantityInfo.available) {
+            alert(
+                "Only " + quantityInfo.available +
+                " packets are available."
+            );
+            return;
+        }
+
+        const reservations = getReservations();
+
+        reservations.push({
+            id: Date.now(),
+            foodId: food.id,
+            quantity: requestedQuantity,
+            status: "Pending"
+        });
+
+        saveReservations(reservations);
+
+        alert(
+            "Reservation successful! " +
+            requestedQuantity + " packet(s) reserved."
+        );
+
+        renderFoods();
+    };
+
+
+    // EDIT FOOD
+    window.editFood = function (foodId) {
+        const foods = getSavedFoods();
+
+        const foodIndex = foods.findIndex(function (food) {
+            return String(food.id) === String(foodId);
+        });
+
+        if (foodIndex === -1) {
+            alert("Food listing not found.");
+            return;
+        }
+
+        const food = foods[foodIndex];
+
+        if (hasActiveReservations(food.id)) {
+            alert(
+                "This food listing cannot be edited while it has active reservations."
+            );
+            return;
+        }
+
+        const currentName = food.foodName || food.name || "";
+
+        const newName = prompt(
+            "Enter food name:",
+            currentName
+        );
+
+        if (newName === null) return;
+
+        if (newName.trim() === "") {
+            alert("Food name cannot be empty.");
+            return;
+        }
+
+        const newQuantity = prompt(
+            "Enter total quantity in packets:",
+            food.quantity
+        );
+
+        if (newQuantity === null) return;
+
+        const quantity = parseQuantity(newQuantity);
+
+        if (!Number.isInteger(quantity) || quantity <= 0) {
+            alert("Enter a valid quantity.");
+            return;
+        }
+
+        food.foodName = newName.trim();
+        food.quantity = quantity;
+        food.name = newName.trim();
+
+        foods[foodIndex] = food;
+        saveFoods(foods);
+
+        alert("Food listing updated successfully.");
+        renderFoods();
+    };
+
+
+    // DELETE FOOD
+    window.deleteFood = function (foodId) {
+        const foods = getSavedFoods();
+
+        const food = foods.find(function (item) {
+            return String(item.id) === String(foodId);
+        });
+
+        if (!food) {
+            alert("Food listing not found.");
+            return;
+        }
+
+        if (hasActiveReservations(food.id)) {
+            alert(
+                "This listing cannot be deleted while it has active reservations."
+            );
+            return;
+        }
+
+        const confirmDelete = confirm(
+            "Are you sure you want to delete this food listing?"
+        );
+
+        if (!confirmDelete) return;
+
+        const updatedFoods = foods.filter(function (item) {
+            return String(item.id) !== String(foodId);
+        });
+
+        saveFoods(updatedFoods);
+
+        alert("Food listing deleted successfully.");
+        renderFoods();
+    };
+    
