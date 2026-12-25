@@ -1,19 +1,131 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Get Food | NourishLoop</title>
-    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet" href="style.css?v=3">
+
+    <style>
+        .navbar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .navbar .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            color: #258449;
+        }
+
+        .navbar .logo img {
+            width: 48px !important;
+            height: 48px !important;
+            max-width: 48px !important;
+            object-fit: contain;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #26352b;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-links a.active {
+            color: #258449;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .page-heading {
+            text-align: center;
+        }
+
+        .page-heading p {
+            color: #68756c;
+        }
+
+        .food-section {
+            text-align: center;
+        }
+
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .filter-btn {
+            padding: 10px 22px;
+            border: 1px solid #258449;
+            border-radius: 7px;
+            background: white;
+            color: #258449;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: #258449;
+            color: white;
+        }
+
+        .food-listings {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+            text-align: left;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                justify-content: center;
+            }
+
+            .nav-links {
+                justify-content: center;
+                gap: 12px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
     <header>
         <nav class="navbar">
+
             <div class="logo">
-                <img src="nourishloop-logo.png" alt="NourishLoop Logo">
+                <img
+                    src="nourishloop-logo.png"
+                    alt="NourishLoop Logo">
                 <span>NourishLoop</span>
             </div>
 
@@ -23,17 +135,21 @@
                 <a href="get-food.html" class="active">Get Food</a>
                 <a href="complaint.html">Complaint Box</a>
             </div>
+
         </nav>
     </header>
 
     <main class="container">
 
         <section class="page-heading">
+
             <h1>Get Food</h1>
+
             <p>
                 Find available surplus food near you and reserve
                 the quantity you need.
             </p>
+
         </section>
 
         <section class="food-section">
@@ -41,6 +157,7 @@
             <h2>Available Food Listings</h2>
 
             <div class="filter-buttons">
+
                 <button
                     type="button"
                     class="filter-btn active"
@@ -61,10 +178,10 @@
                     onclick="handleFoodFilter('Affordable', this)">
                     Affordable
                 </button>
+
             </div>
 
             <div id="foodListings" class="food-listings">
-                <p>Loading food listings...</p>
             </div>
 
             <div id="reservationMessage"></div>
@@ -87,6 +204,10 @@
 
             if (typeof window.showFood === "function") {
                 window.showFood(category);
+            } else {
+                console.error(
+                    "Food display function was not loaded."
+                );
             }
 
             document.querySelectorAll(".filter-btn").forEach(
