@@ -4,7 +4,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Admin Dashboard | NourishLoop</title>
 
 <style>
@@ -36,9 +35,7 @@ header {
     object-fit: contain;
 }
 
-header h2 {
-    color: #245c38;
-}
+header h2 { color: #245c38; }
 
 header p {
     color: #718071;
@@ -187,6 +184,16 @@ button:disabled {
     line-height: 1.5;
 }
 
+.stock-info {
+    background: #f1f7ed;
+    border: 1px solid #dce9d5;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 12px;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
 @media(max-width: 600px) {
     .stats {
         grid-template-columns: 1fr;
@@ -251,7 +258,7 @@ button:disabled {
 
     <div id="complaintList"></div>
 
-    <!-- RESERVATION STATISTICS -->
+    <!-- RESERVATION MANAGEMENT -->
 
     <h2 class="section-title">Reservation Management</h2>
 
@@ -284,9 +291,7 @@ button:disabled {
         Prototype notice: This dashboard uses browser LocalStorage.
         It is not connected to a central database or secure administrator
         authentication. Reservations and complaints are only shared
-        between pages using the same browser and device. Do not use
-        real customer information or make actual enforcement decisions
-        with this prototype.
+        between pages using the same browser and device.
     </p>
 
 </main>
@@ -306,9 +311,8 @@ function loadComplaints() {
             localStorage.getItem("nourishloopComplaints") || "[]"
         );
 
-        if (!Array.isArray(complaints)) {
-            complaints = [];
-        }
+        if (!Array.isArray(complaints)) complaints = [];
+
     } catch (error) {
         complaints = [];
     }
@@ -362,6 +366,8 @@ function loadComplaints() {
         const heading = document.createElement("h3");
         heading.textContent = "Complaint #" + (index + 1);
 
+        card.appendChild(heading);
+
         const fields = [
             ["User", complaint.name],
             ["Hotel", complaint.hotel],
@@ -373,8 +379,6 @@ function loadComplaints() {
                 : "Not available"]
         ];
 
-        card.appendChild(heading);
-
         fields.forEach(([label, value]) => {
 
             const p = document.createElement("p");
@@ -385,41 +389,36 @@ function loadComplaints() {
             card.appendChild(p);
         });
 
-        const statusBadge = document.createElement("span");
-        statusBadge.className = "status";
+        const badge = document.createElement("span");
+        badge.className = "status";
 
         if (status === "Verified") {
-            statusBadge.classList.add("verified");
+            badge.classList.add("verified");
         } else if (status === "Rejected") {
-            statusBadge.classList.add("rejected");
+            badge.classList.add("rejected");
         }
 
-        statusBadge.textContent = "Status: " + status;
-
-        card.appendChild(statusBadge);
+        badge.textContent = "Status: " + status;
+        card.appendChild(badge);
 
         if (status === "Pending") {
 
             const actions = document.createElement("div");
             actions.className = "actions";
 
-            const verifyButton = document.createElement("button");
-
-            verifyButton.className = "verify";
-            verifyButton.textContent = "Mark Verified";
-
-            verifyButton.onclick = () =>
+            const verify = document.createElement("button");
+            verify.className = "verify";
+            verify.textContent = "Mark Verified";
+            verify.onclick = () =>
                 updateStatus(index, "Verified");
 
-            const rejectButton = document.createElement("button");
-
-            rejectButton.className = "reject";
-            rejectButton.textContent = "Reject";
-
-            rejectButton.onclick = () =>
+            const reject = document.createElement("button");
+            reject.className = "reject";
+            reject.textContent = "Reject";
+            reject.onclick = () =>
                 updateStatus(index, "Rejected");
 
-            actions.append(verifyButton, rejectButton);
+            actions.append(verify, reject);
             card.appendChild(actions);
         }
 
@@ -427,8 +426,6 @@ function loadComplaints() {
     });
 }
 
-
-// UPDATE COMPLAINT STATUS
 
 function updateStatus(index, status) {
 
@@ -460,31 +457,161 @@ function updateStatus(index, status) {
 
 
 // ======================================
+// QUANTITY HELPERS
+// ======================================
+
+// Supports quantities such as:
+// "10 packets"
+// "20 portions"
+// 10
+
+function getFoodQuantity(food) {
+
+    const raw = food.quantity;
+
+    if (typeof raw === "number") {
+        return {
+            amount: raw,
+            unit: food.quantityUnit || "packets"
+        };
+    }
+
+    const match = String(raw || "").trim().match(
+        /^(\d+(?:\.\d+)?)\s*(.*)$/
+    );
+
+    if (!match) {
+        return {
+            amount: 0,
+            unit: food.quantityUnit || "packets"
+        };
+    }
+
+    return {
+        amount: Number(match[1]),
+        unit: match[2] || food.quantityUnit || "packets"
+    };
+}
+
+
+function getRequestedQuantity(reservation) {
+
+    const amount = Number(reservation.requestedQuantity);
+
+    return Number.isFinite(amount) && amount > 0
+        ? amount
+        : 0;
+}
+
+
+// ======================================
+// CALCULATE FOOD STOCK
+// ======================================
+
+function getQuantityInfo(food, reservations) {
+
+    const totalInfo = getFoodQuantity(food);
+
+    const related = reservations.filter(item =>
+        String(item.foodId) === String(food.id)
+    );
+
+    let pending = 0;
+    let confirmed = 0;
+    let collected = 0;
+
+    related.forEach(reservation => {
+
+        const quantity = getRequestedQuantity(reservation);
+
+        if (reservation.status === "Pending") {
+            pending += quantity;
+        }
+
+        if (reservation.status === "Confirmed") {
+            confirmed += quantity;
+        }
+
+        if (reservation.status === "Collected") {
+            collected += quantity;
+        }
+    });
+
+    const used = pending + confirmed + collected;
+
+    const remaining = Math.max(0, totalInfo.amount - used);
+
+    return {
+        total: totalInfo.amount,
+        unit: totalInfo.unit,
+        pending,
+        confirmed,
+        collected,
+        remaining,
+        used
+    };
+}
+
+
+// ======================================
+// UPDATE FOOD LISTING STATUS
+// ======================================
+
+function updateFoodStatus(food, reservations) {
+
+    const info = getQuantityInfo(food, reservations);
+
+    if (info.remaining > 0) {
+
+        food.status = "Available";
+
+    } else if (info.collected >= info.total) {
+
+        food.status = "Collected";
+
+    } else {
+
+        food.status = "Reserved";
+    }
+
+    // Do not change the original food quantity.
+    // Remaining stock is calculated from reservations.
+}
+
+
+// ======================================
 // RESERVATION MANAGEMENT
 // ======================================
 
 function loadReservations() {
 
     let reservations = [];
+    let foods = [];
 
     try {
+
         reservations = JSON.parse(
             localStorage.getItem("nourishloopReservations") || "[]"
         );
 
-        if (!Array.isArray(reservations)) {
-            reservations = [];
-        }
+        foods = JSON.parse(
+            localStorage.getItem("nourishloopFoods") || "[]"
+        );
+
+        if (!Array.isArray(reservations)) reservations = [];
+        if (!Array.isArray(foods)) foods = [];
 
     } catch (error) {
-        reservations = [];
+
+        alert("Unable to read reservation information.");
+        return;
     }
 
     const list = document.getElementById("reservationList");
 
     list.replaceChildren();
 
-    // RESERVATION COUNTS
+    // STATISTICS
 
     const pending = reservations.filter(
         item => item.status === "Pending"
@@ -521,9 +648,9 @@ function loadReservations() {
         return;
     }
 
-    // DISPLAY EACH RESERVATION
+    // DISPLAY EACH RESERVATION INDEPENDENTLY
 
-    reservations.forEach(function (reservation, index) {
+    reservations.forEach(function(reservation, index) {
 
         const card = document.createElement("div");
         card.className = "complaint-card";
@@ -541,13 +668,15 @@ function loadReservations() {
             ["Receiver", reservation.receiverName],
             ["Receiver Contact", reservation.receiverContact],
             ["Food", reservation.food],
-            ["Requested Quantity", reservation.requestedQuantity],
+            ["Requested Quantity",
+                getRequestedQuantity(reservation) + " " +
+                (reservation.requestedUnit || "packets")],
             ["Date", reservation.date
                 ? new Date(reservation.date).toLocaleString()
                 : "Not available"]
         ];
 
-        fields.forEach(function ([label, value]) {
+        fields.forEach(([label, value]) => {
 
             const p = document.createElement("p");
 
@@ -557,44 +686,63 @@ function loadReservations() {
             card.appendChild(p);
         });
 
-        const statusBadge = document.createElement("span");
+        // FOOD STOCK INFORMATION
 
-        statusBadge.className = "status";
+        const food = foods.find(item =>
+            String(item.id) === String(reservation.foodId)
+        );
 
-        if (reservation.status === "Confirmed") {
-            statusBadge.classList.add("confirmed");
+        if (food) {
+
+            const info = getQuantityInfo(food, reservations);
+
+            const stock = document.createElement("div");
+            stock.className = "stock-info";
+
+            stock.textContent =
+                "Original Quantity: " + info.total + " " + info.unit +
+                " | Remaining: " + info.remaining + " " + info.unit;
+
+            card.appendChild(stock);
         }
 
-        if (reservation.status === "Collected") {
-            statusBadge.classList.add("collected");
+        // RESERVATION STATUS
+
+        const status = reservation.status || "Pending";
+
+        const badge = document.createElement("span");
+        badge.className = "status";
+
+        if (status === "Confirmed") {
+            badge.classList.add("confirmed");
         }
 
-        if (reservation.status === "Rejected") {
-            statusBadge.classList.add("rejected");
+        if (status === "Collected") {
+            badge.classList.add("collected");
         }
 
-        statusBadge.textContent =
-            "Status: " + (reservation.status || "Pending");
+        if (status === "Rejected") {
+            badge.classList.add("rejected");
+        }
 
-        card.appendChild(statusBadge);
+        badge.textContent = "Status: " + status;
+
+        card.appendChild(badge);
 
         const actions = document.createElement("div");
         actions.className = "actions";
 
-        // PENDING RESERVATION ACTIONS
+        // APPROVE OR REJECT INDIVIDUAL REQUEST
 
-        if (reservation.status === "Pending") {
+        if (status === "Pending") {
 
             const confirmButton = document.createElement("button");
 
             confirmButton.className = "verify";
             confirmButton.textContent = "Confirm Reservation";
 
-            confirmButton.onclick = function () {
-                updateReservation(
-                    reservation.id,
-                    "Confirmed"
-                );
+            confirmButton.onclick = function() {
+                updateReservation(reservation.id, "Confirmed");
             };
 
             const rejectButton = document.createElement("button");
@@ -602,30 +750,24 @@ function loadReservations() {
             rejectButton.className = "reject";
             rejectButton.textContent = "Reject Reservation";
 
-            rejectButton.onclick = function () {
-                updateReservation(
-                    reservation.id,
-                    "Rejected"
-                );
+            rejectButton.onclick = function() {
+                updateReservation(reservation.id, "Rejected");
             };
 
             actions.append(confirmButton, rejectButton);
         }
 
-        // CONFIRMED RESERVATION ACTION
+        // COLLECT INDIVIDUAL REQUEST
 
-        if (reservation.status === "Confirmed") {
+        if (status === "Confirmed") {
 
             const collectButton = document.createElement("button");
 
             collectButton.className = "verify";
             collectButton.textContent = "Mark Collected";
 
-            collectButton.onclick = function () {
-                updateReservation(
-                    reservation.id,
-                    "Collected"
-                );
+            collectButton.onclick = function() {
+                updateReservation(reservation.id, "Collected");
             };
 
             actions.appendChild(collectButton);
@@ -641,7 +783,7 @@ function loadReservations() {
 
 
 // ======================================
-// UPDATE RESERVATION STATUS
+// UPDATE ONE RESERVATION ONLY
 // ======================================
 
 function updateReservation(reservationId, newStatus) {
@@ -673,8 +815,10 @@ function updateReservation(reservationId, newStatus) {
         return;
     }
 
-    const reservation = reservations.find(
-        item => item.id === reservationId
+    // FIND ONLY THE SELECTED RESERVATION
+
+    const reservation = reservations.find(item =>
+        String(item.id) === String(reservationId)
     );
 
     if (!reservation) {
@@ -682,8 +826,10 @@ function updateReservation(reservationId, newStatus) {
         return;
     }
 
-    const food = foods.find(
-        item => item.id === reservation.foodId
+    // FIND ITS FOOD LISTING
+
+    const food = foods.find(item =>
+        String(item.id) === String(reservation.foodId)
     );
 
     if (!food) {
@@ -717,29 +863,26 @@ function updateReservation(reservationId, newStatus) {
         return;
     }
 
-    // UPDATE STATUS
+    // CHECK REQUESTED QUANTITY
 
-    if (
-        newStatus === "Confirmed" &&
-        food.status !== "Reserved"
-    ) {
-        alert("This food is no longer reserved.");
+    const requested = getRequestedQuantity(reservation);
+
+    if (requested <= 0) {
+        alert("Invalid reservation quantity.");
         return;
     }
 
+    // CONFIRMATION DOES NOT CONSUME STOCK AGAIN.
+    // PENDING RESERVATIONS ALREADY COUNT TOWARDS ALLOCATION.
+
+    // REJECTION RELEASES ONLY THIS RESERVATION'S QUANTITY.
+    // COLLECTION KEEPS THIS QUANTITY ALLOCATED.
+
     reservation.status = newStatus;
 
-    if (newStatus === "Rejected") {
+    // RECALCULATE ONLY THE RELATED FOOD LISTING
 
-        food.status = "Available";
-
-        delete food.reservationId;
-    }
-
-    if (newStatus === "Collected") {
-
-        food.status = "Collected";
-    }
+    updateFoodStatus(food, reservations);
 
     // SAVE BOTH STORAGE ITEMS
 
@@ -763,18 +906,9 @@ function updateReservation(reservationId, newStatus) {
 
     loadReservations();
 
-    alert("Reservation updated successfully!");
-}
-
-
-// ======================================
-// INITIAL DISPLAY
-// ======================================
-
-loadComplaints();
-loadReservations();
-
-</script>
-
-</body>
-</html>
+    alert(
+        newStatus === "Confirmed"
+            ? "Reservation confirmed successfully!"
+            : newStatus === "Rejected"
+            ? "Reservation rejected. Its quantity is now available again."
+            : "Reservation marked as co
