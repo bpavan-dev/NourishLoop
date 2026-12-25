@@ -501,3 +501,132 @@ document.addEventListener("DOMContentLoaded", function () {
         renderFoods();
     };
     
+    // MARK FOOD AS COLLECTED
+    window.toggleFoodStatus = function (foodId) {
+        const foods = getSavedFoods();
+
+        const foodIndex = foods.findIndex(function (food) {
+            return String(food.id) === String(foodId);
+        });
+
+        if (foodIndex === -1) {
+            alert("Food listing not found.");
+            return;
+        }
+
+        const food = foods[foodIndex];
+        const quantityInfo = getQuantityInfo(food);
+
+        if (quantityInfo.available <= 0) {
+            alert("No available packets remaining.");
+            return;
+        }
+
+        const reservations = getReservations();
+
+        reservations.push({
+            id: Date.now(),
+            foodId: food.id,
+            quantity: quantityInfo.available,
+            status: "Collected"
+        });
+
+        saveReservations(reservations);
+
+        alert("Remaining food marked as collected.");
+        renderFoods();
+    };
+
+
+    // ADD FOOD LISTING
+    if (form) {
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const hotelNameValue =
+                hotelInput ? hotelInput.value.trim() : "";
+
+            const foodNameValue =
+                foodInput ? foodInput.value.trim() : "";
+
+            const quantityInput =
+                document.getElementById("quantity");
+
+            const categoryInput =
+                document.getElementById("category");
+
+            const priceInput =
+                document.getElementById("price");
+
+            const quantity = quantityInput
+                ? parseQuantity(quantityInput.value)
+                : 0;
+
+            const categoryValue = categoryInput
+                ? categoryInput.value.toLowerCase()
+                : "free";
+
+            const category =
+                categoryValue === "free"
+                    ? "free"
+                    : "affordable";
+
+            const price =
+                category === "free"
+                    ? 0
+                    : Number(priceInput ? priceInput.value : 0);
+
+            if (!hotelNameValue || !foodNameValue) {
+                alert("Please enter the hotel name and food name.");
+                return;
+            }
+
+            if (!Number.isInteger(quantity) || quantity <= 0) {
+                alert("Please enter a valid packet quantity.");
+                return;
+            }
+
+            if (
+                category === "affordable" &&
+                (!Number.isFinite(price) || price < 0)
+            ) {
+                alert("Please enter a valid price.");
+                return;
+            }
+
+            const foods = getSavedFoods();
+
+            const newFood = {
+                id: Date.now(),
+                hotelName: hotelNameValue,
+                foodName: foodNameValue,
+                name: foodNameValue,
+                quantity: quantity,
+                category: category,
+                price: price,
+                status: "Available",
+                isSample: false
+            };
+
+            foods.push(newFood);
+            saveFoods(foods);
+
+            if (messageBox) {
+                messageBox.textContent =
+                    "Food listing added successfully!";
+            } else {
+                alert("Food listing added successfully!");
+            }
+
+            form.reset();
+            renderFoods();
+        });
+    }
+
+
+    // INITIAL DISPLAY
+    console.log("NourishLoop script loaded successfully.");
+    renderFoods();
+
+});
+
