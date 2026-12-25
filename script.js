@@ -206,3 +206,135 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
     
+    // CREATE BUTTON
+    function createButton(text, className, onClick) {
+        const button = document.createElement("button");
+        button.textContent = text;
+        button.className = className;
+        button.addEventListener("click", onClick);
+        return button;
+    }
+
+    // CREATE FOOD CARD
+    function createFoodCard(food) {
+        const card = document.createElement("div");
+        card.className = "food-card";
+
+        const quantityInfo = getQuantityInfo(food);
+        const available = quantityInfo.available;
+
+        const category =
+            food.category === "free" ? "Free" : "Affordable";
+
+        const priceText =
+            category === "Free"
+                ? "Free"
+                : "₹" + (food.price || 0);
+
+        card.innerHTML = `
+            <h3>${food.foodName || food.name || "Food item"}</h3>
+            <p><strong>Hotel:</strong> ${food.hotelName || "Food Provider"}</p>
+            <p><strong>Category:</strong> ${category}</p>
+            <p><strong>Price:</strong> ${priceText}</p>
+            <p><strong>Available Quantity:</strong> ${available} packets</p>
+            <p><strong>Status:</strong> ${food.status || "Available"}</p>
+        `;
+
+        if (available > 0 && food.isSample !== true) {
+            const reserveButton = createButton(
+                "Reserve Food",
+                "reserve-btn",
+                function () {
+                    window.reserveFood(food.id);
+                }
+            );
+
+            card.appendChild(reserveButton);
+        } else if (available <= 0) {
+            const unavailable = document.createElement("p");
+            unavailable.textContent = "Currently Unavailable";
+            card.appendChild(unavailable);
+        }
+
+        // Management buttons for user-added listings
+        if (food.isSample !== true) {
+            const editButton = createButton(
+                "Edit",
+                "edit-btn",
+                function () {
+                    window.editFood(food.id);
+                }
+            );
+
+            const deleteButton = createButton(
+                "Delete",
+                "delete-btn",
+                function () {
+                    window.deleteFood(food.id);
+                }
+            );
+
+            const statusButton = createButton(
+                "Mark Collected",
+                "status-btn",
+                function () {
+                    window.toggleFoodStatus(food.id);
+                }
+            );
+
+            card.appendChild(editButton);
+            card.appendChild(deleteButton);
+            card.appendChild(statusButton);
+        }
+
+        return card;
+    }
+
+    // DISPLAY FOOD LISTINGS
+    function renderFoods() {
+        console.log("NourishLoop: renderFoods started");
+
+        if (!foodListings) {
+            console.error("Food listings container not found");
+            return;
+        }
+
+        foodListings.innerHTML = "";
+
+        const savedFoods = getSavedFoods();
+
+        const allFoods = [
+            ...sampleFoods,
+            ...savedFoods
+        ];
+
+        console.log("Total food listings:", allFoods.length);
+
+        const filteredFoods = allFoods.filter(function (food) {
+            if (activeCategory === "all") {
+                return true;
+            }
+
+            return food.category === activeCategory;
+        });
+
+        if (filteredFoods.length === 0) {
+            foodListings.innerHTML =
+                "<p>No food listings available in this category.</p>";
+            return;
+        }
+
+        filteredFoods.forEach(function (food) {
+            const card = createFoodCard(food);
+            foodListings.appendChild(card);
+        });
+
+        console.log("Food cards displayed:", filteredFoods.length);
+    }
+
+    // CATEGORY FILTER
+    window.showFood = function (category) {
+        activeCategory = category || "all";
+        renderFoods();
+    };
+    
